@@ -1,0 +1,5804 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xadrez PvP + IA Multiplayer</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto+Slab:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Cabeçalho -->
+        <header class="game-header">
+            <div class="logo">
+                <i class="fas fa-chess-king"></i>
+                <h1>Xadrez PvP & IA</h1>
+            </div>
+            <div class="game-info">
+                <div class="clock" id="white-clock">Branco: 10:00</div>
+                <div class="game-status" id="game-status">Pronto para jogar</div>
+                <div class="clock" id="black-clock">Preto: 10:00</div>
+            </div>
+        </header>
+
+        <!-- Área principal do jogo -->
+        <main class="game-area">
+            <!-- Painel esquerdo - Jogador Preto -->
+            <section class="player-panel black-panel">
+                <div class="player-info">
+                    <div class="player-avatar">
+                        <i class="fas fa-chess-queen"></i>
+                    </div>
+                    <div class="player-details">
+                        <h3 id="black-player-name">Preto (IA)</h3>
+                        <div class="player-rating">
+                            <i class="fas fa-star"></i>
+                            <span id="black-rating">1500</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="captured-pieces" id="black-captured">
+                    <!-- Peças capturadas aparecerão aqui -->
+                </div>
+            </section>
+
+            <!-- Tabuleiro de Xadrez -->
+            <section class="chess-board-container">
+                <div class="coordinate-axis vertical left">
+                    <span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span>
+                </div>
+                <div class="board-wrapper">
+                    <div class="coordinate-axis horizontal top">
+                        <span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span>
+                    </div>
+                    
+                    <div class="chess-board" id="chess-board">
+                        <!-- Tabuleiro 8x8 será gerado por JavaScript -->
+                    </div>
+                    
+                    <div class="coordinate-axis horizontal bottom">
+                        <span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span>
+                    </div>
+                </div>
+                <div class="coordinate-axis vertical right">
+                    <span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span>
+                </div>
+            </section>
+
+            <!-- Painel direito - Jogador Branco -->
+            <section class="player-panel white-panel">
+                <div class="player-info">
+                    <div class="player-avatar">
+                        <i class="fas fa-chess-king"></i>
+                    </div>
+                    <div class="player-details">
+                        <h3 id="white-player-name">Branco (Você)</h3>
+                        <div class="player-rating">
+                            <i class="fas fa-star"></i>
+                            <span id="white-rating">1500</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="captured-pieces" id="white-captured">
+                    <!-- Peças capturadas aparecerão aqui -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Painel de controle -->
+        <section class="control-panel">
+            <!-- Modo de jogo -->
+            <div class="control-section">
+                <h3><i class="fas fa-gamepad"></i> Modo de Jogo</h3>
+                <div class="button-group">
+                    <button class="btn mode-btn active" data-mode="pvp" id="mode-pvp">
+                        <i class="fas fa-users"></i> PvP Local
+                    </button>
+                    <button class="btn mode-btn" data-mode="ai-easy" id="mode-ai-easy">
+                        <i class="fas fa-robot"></i> IA Fácil
+                    </button>
+                    <button class="btn mode-btn" data-mode="ai-medium" id="mode-ai-medium">
+                        <i class="fas fa-robot"></i> IA Média
+                    </button>
+                    <button class="btn mode-btn" data-mode="ai-hard" id="mode-ai-hard">
+                        <i class="fas fa-robot"></i> IA Difícil
+                    </button>
+                    <button class="btn mode-btn" data-mode="ai-expert" id="mode-ai-expert">
+                        <i class="fas fa-brain"></i> IA Avançada
+                    </button>
+                    <button class="btn mode-btn" data-mode="ai-master" id="mode-ai-master">
+                        <i class="fas fa-crown"></i> IA Super
+                    </button>
+                </div>
+            </div>
+
+            <!-- Configurações do jogo -->
+            <div class="control-section">
+                <h3><i class="fas fa-cogs"></i> Configurações</h3>
+                <div class="settings-grid">
+                    <div class="setting-item">
+                        <label for="time-control">
+                            <i class="fas fa-clock"></i> Tempo:
+                        </label>
+                        <select id="time-control" class="dropdown">
+                            <option value="1">1 minuto</option>
+                            <option value="3">3 minutos</option>
+                            <option value="5" selected>5 minutos</option>
+                            <option value="10">10 minutos</option>
+                            <option value="15">15 minutos</option>
+                            <option value="30">30 minutos</option>
+                            <option value="0">Sem limite</option>
+                        </select>
+                    </div>
+                    <div class="setting-item">
+                        <label for="sound-toggle">
+                            <i class="fas fa-volume-up"></i> Sons:
+                        </label>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="sound-toggle" checked>
+                            <label for="sound-toggle" class="toggle-label"></label>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <label for="highlight-toggle">
+                            <i class="fas fa-highlighter"></i> Destaques:
+                        </label>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="highlight-toggle" checked>
+                            <label for="highlight-toggle" class="toggle-label"></label>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <label for="board-color">
+                            <i class="fas fa-palette"></i> Tabuleiro:
+                        </label>
+                        <select id="board-color" class="dropdown">
+                            <option value="classic" selected>Clássico (Branco/Marrom)</option>
+                            <option value="green">Verde</option>
+                            <option value="blue">Azul</option>
+                            <option value="dark">Escuro</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controles do jogo -->
+            <div class="control-section">
+                <h3><i class="fas fa-play-circle"></i> Controles</h3>
+                <div class="button-group">
+                    <button class="btn control-btn primary" id="btn-new-game">
+                        <i class="fas fa-plus-circle"></i> Novo Jogo
+                    </button>
+                    <button class="btn control-btn" id="btn-undo">
+                        <i class="fas fa-undo"></i> Desfazer
+                    </button>
+                    <button class="btn control-btn" id="btn-redo">
+                        <i class="fas fa-redo"></i> Refazer
+                    </button>
+                    <button class="btn control-btn" id="btn-flip-board">
+                        <i class="fas fa-sync-alt"></i> Virar Tabuleiro
+                    </button>
+                    <button class="btn control-btn" id="btn-hint">
+                        <i class="fas fa-lightbulb"></i> Dica
+                    </button>
+                    <button class="btn control-btn" id="btn-save">
+                        <i class="fas fa-save"></i> Salvar
+                    </button>
+                    <button class="btn control-btn" id="btn-load">
+                        <i class="fas fa-folder-open"></i> Carregar
+                    </button>
+                    <button class="btn control-btn warning" id="btn-resign">
+                        <i class="fas fa-flag"></i> Desistir
+                    </button>
+                </div>
+            </div>
+
+            <!-- Movimentos e histórico -->
+            <div class="control-section">
+                <h3><i class="fas fa-history"></i> Histórico de Movimentos</h3>
+                <div class="move-history-container">
+                    <div class="move-history-header">
+                        <span>#</span>
+                        <span>Branco</span>
+                        <span>Preto</span>
+                    </div>
+                    <div class="move-history" id="move-history">
+                        <!-- Movimentos aparecerão aqui -->
+                    </div>
+                </div>
+                <div class="moves-info">
+                    <div class="move-count">
+                        <i class="fas fa-step-forward"></i>
+                        <span>Movimento: <span id="move-number">1</span></span>
+                    </div>
+                    <div class="turn-indicator">
+                        <i class="fas fa-user"></i>
+                        <span>Vez: <span id="current-turn">Branco</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status do jogo -->
+            <div class="control-section">
+                <h3><i class="fas fa-info-circle"></i> Status do Jogo</h3>
+                <div class="game-status-panel">
+                    <div class="status-item">
+                        <i class="fas fa-chess-board"></i>
+                        <span>Tabuleiro: <span id="board-state">Ativo</span></span>
+                    </div>
+                    <div class="status-item">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span>Xeque: <span id="check-status">Não</span></span>
+                    </div>
+                    <div class="status-item">
+                        <i class="fas fa-chess"></i>
+                        <span>Peças: <span id="piece-count">32</span></span>
+                    </div>
+                    <div class="status-item">
+                        <i class="fas fa-fire"></i>
+                        <span>Dificuldade: <span id="difficulty-level">PvP</span></span>
+                    </div>
+                    <div class="status-item">
+                        <i class="fas fa-bolt"></i>
+                        <span>Tempo de IA: <span id="ai-time">0.0s</span></span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Modal de promoção de peão -->
+        <div class="modal-overlay" id="promotion-modal">
+            <div class="modal-content">
+                <h3>Promover Peão</h3>
+                <p>Escolha uma peça para promover:</p>
+                <div class="promotion-options">
+                    <div class="promotion-piece" data-piece="queen">
+                        <i class="fas fa-chess-queen"></i>
+                        <span>Rainha</span>
+                    </div>
+                    <div class="promotion-piece" data-piece="rook">
+                        <i class="fas fa-chess-rook"></i>
+                        <span>Torre</span>
+                    </div>
+                    <div class="promotion-piece" data-piece="bishop">
+                        <i class="fas fa-chess-bishop"></i>
+                        <span>Bispo</span>
+                    </div>
+                    <div class="promotion-piece" data-piece="knight">
+                        <i class="fas fa-chess-knight"></i>
+                        <span>Cavalo</span>
+                    </div>
+                </div>
+                <button class="btn modal-close" id="cancel-promotion">Cancelar</button>
+            </div>
+        </div>
+
+        <!-- Modal de fim de jogo -->
+        <div class="modal-overlay" id="gameover-modal">
+            <div class="modal-content gameover">
+                <h2 id="gameover-title">Fim de Jogo!</h2>
+                <div class="gameover-result" id="gameover-result">
+                    <!-- Resultado será inserido aqui -->
+                </div>
+                <div class="gameover-stats">
+                    <div class="stat">
+                        <span>Movimentos:</span>
+                        <strong id="gameover-moves">0</strong>
+                    </div>
+                    <div class="stat">
+                        <span>Tempo:</span>
+                        <strong id="gameover-time">00:00</strong>
+                    </div>
+                    <div class="stat">
+                        <span>Vencedor:</span>
+                        <strong id="gameover-winner">Nenhum</strong>
+                    </div>
+                </div>
+                <div class="gameover-actions">
+                    <button class="btn primary" id="btn-rematch">
+                        <i class="fas fa-redo"></i> Revanche
+                    </button>
+                    <button class="btn" id="btn-new-game-modal">
+                        <i class="fas fa-plus-circle"></i> Novo Jogo
+                    </button>
+                    <button class="btn" id="btn-analyze">
+                        <i class="fas fa-chart-line"></i> Analisar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal de configurações -->
+        <div class="modal-overlay" id="settings-modal">
+            <div class="modal-content settings">
+                <h2><i class="fas fa-sliders-h"></i> Configurações Avançadas</h2>
+                
+                <div class="settings-group">
+                    <h3><i class="fas fa-chess"></i> Regras do Jogo</h3>
+                    <div class="setting-row">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="setting-en-passant" checked>
+                            <span>Ativar en passant</span>
+                        </label>
+                    </div>
+                    <div class="setting-row">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="setting-castling" checked>
+                            <span>Ativar roque</span>
+                        </label>
+                    </div>
+                    <div class="setting-row">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="setting-pawn-double" checked>
+                            <span>Peão avança 2 casas inicialmente</span>
+                        </label>
+                    </div>
+                    <div class="setting-row">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="setting-promotion" checked>
+                            <span>Promoção automática para rainha</span>
+                        </label>
+                    </div>
+                    <div class="setting-row">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="setting-50move" checked>
+                            <span>Regra dos 50 movimentos</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3><i class="fas fa-robot"></i> Configurações da IA</h3>
+                    <div class="setting-row">
+                        <label>Nível de IA Fácil:</label>
+                        <select id="ai-easy-level" class="dropdown">
+                            <option value="1">1 - Iniciante</option>
+                            <option value="2" selected>2 - Fácil</option>
+                            <option value="3">3 - Intermediário Baixo</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <label>Nível de IA Média:</label>
+                        <select id="ai-medium-level" class="dropdown">
+                            <option value="4">4 - Intermediário</option>
+                            <option value="5" selected>5 - Média</option>
+                            <option value="6">6 - Intermediário Alto</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <label>Nível de IA Difícil:</label>
+                        <select id="ai-hard-level" class="dropdown">
+                            <option value="7">7 - Difícil</option>
+                            <option value="8" selected>8 - Avançado Baixo</option>
+                            <option value="9">9 - Avançado</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <label>Nível de IA Avançada:</label>
+                        <select id="ai-expert-level" class="dropdown">
+                            <option value="10">10 - Expert</option>
+                            <option value="11" selected>11 - Mestre</option>
+                            <option value="12">12 - Grande Mestre</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <label>Nível de IA Super:</label>
+                        <select id="ai-master-level" class="dropdown">
+                            <option value="13">13 - Super GM</option>
+                            <option value="14">14 - Stockfish Nível 1</option>
+                            <option value="15" selected>15 - Stockfish Nível 2</option>
+                            <option value="16">16 - Stockfish Nível 3</option>
+                            <option value="17">17 - Stockfish Máximo</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <label>Tempo máximo de IA (ms):</label>
+                        <input type="number" id="ai-max-time" value="5000" min="100" max="30000">
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3><i class="fas fa-volume-up"></i> Configurações de Som</h3>
+                    <div class="setting-row">
+                        <label>Volume Geral:</label>
+                        <input type="range" id="master-volume" min="0" max="100" value="70">
+                    </div>
+                    <div class="setting-row">
+                        <label>Volume de Movimentos:</label>
+                        <input type="range" id="move-volume" min="0" max="100" value="80">
+                    </div>
+                    <div class="setting-row">
+                        <label>Volume de Capturas:</label>
+                        <input type="range" id="capture-volume" min="0" max="100" value="90">
+                    </div>
+                    <div class="setting-row">
+                        <label>Volume de Xeque:</label>
+                        <input type="range" id="check-volume" min="0" max="100" value="100">
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <h3><i class="fas fa-eye"></i> Aparência</h3>
+                    <div class="setting-row">
+                        <label>Tamanho das Peças:</label>
+                        <select id="piece-size" class="dropdown">
+                            <option value="small">Pequeno</option>
+                            <option value="medium" selected>Médio</option>
+                            <option value="large">Grande</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <label>Estilo das Peças:</label>
+                        <select id="piece-style" class="dropdown">
+                            <option value="alpha">Alpha (Clássico)</option>
+                            <option value="merida" selected>Merida (Moderno)</option>
+                            <option value="leipzig">Leipzig (Elegante)</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <label>Animações:</label>
+                        <select id="animation-speed" class="dropdown">
+                            <option value="0">Desativado</option>
+                            <option value="slow">Lento</option>
+                            <option value="medium" selected>Médio</option>
+                            <option value="fast">Rápido</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button class="btn primary" id="save-settings">
+                        <i class="fas fa-save"></i> Salvar Configurações
+                    </button>
+                    <button class="btn" id="reset-settings">
+                        <i class="fas fa-undo"></i> Restaurar Padrões
+                    </button>
+                    <button class="btn" id="close-settings">
+                        <i class="fas fa-times"></i> Fechar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rodapé -->
+        <footer class="game-footer">
+            <div class="footer-left">
+                <p><i class="fas fa-code"></i> Desenvolvido com ♛ por Xadrez PvP</p>
+            </div>
+            <div class="footer-center">
+                <button class="btn footer-btn" id="btn-help">
+                    <i class="fas fa-question-circle"></i> Ajuda
+                </button>
+                <button class="btn footer-btn" id="btn-about">
+                    <i class="fas fa-info-circle"></i> Sobre
+                </button>
+                <button class="btn footer-btn" id="btn-settings">
+                    <i class="fas fa-cog"></i> Configurações Avançadas
+                </button>
+            </div>
+            <div class="footer-right">
+                <p><i class="fas fa-sync-alt"></i> <span id="connection-status">Online</span></p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Áudio elementos -->
+    <audio id="sound-move" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-chess-move-1566.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="sound-capture" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-chess-capture-1567.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="sound-check" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-warning-alarm-buzzer-1551.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="sound-checkmate" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="sound-castle" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-magic-sparkles-300.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="sound-promotion" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-achievement-bell-600.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="sound-illegal" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-wrong-answer-fail-notification-946.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="sound-click" preload="auto">
+        <source src="https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <script src="sounds.js"></script>
+    <script src="chess-rules.js"></script>
+    <script src="ai-engine.js"></script>
+    <script src="game-controller.js"></script>
+    
+    <!-- Inicialização -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const game = new ChessGame();
+            game.init();
+            
+            // Atualizar status de conexão
+            setInterval(() => {
+                document.getElementById('connection-status').textContent = 
+                    navigator.onLine ? 'Online' : 'Offline';
+            }, 5000);
+        });
+    </script>
+</body>
+</html>
+  /* ===== RESET E CONFIGURAÇÕES GERAIS ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    /* Cores do tema claro (padrão) */
+    --primary-color: #2c3e50;
+    --secondary-color: #3498db;
+    --accent-color: #e74c3c;
+    --success-color: #27ae60;
+    --warning-color: #f39c12;
+    --info-color: #9b59b6;
+    
+    /* Cores do tabuleiro clássico */
+    --light-square: #f0d9b5;
+    --dark-square: #b58863;
+    --light-square-hover: #e8cfa0;
+    --dark-square-hover: #a67b5b;
+    
+    /* Cores das peças */
+    --piece-white: #ffffff;
+    --piece-black: #2c3e50;
+    --piece-highlight: rgba(46, 204, 113, 0.5);
+    --piece-move: rgba(52, 152, 219, 0.5);
+    --piece-capture: rgba(231, 76, 60, 0.5);
+    
+    /* Cores de fundo */
+    --bg-color: #ecf0f1;
+    --panel-bg: #ffffff;
+    --header-bg: #34495e;
+    --footer-bg: #2c3e50;
+    
+    /* Sombras */
+    --shadow-light: 0 2px 10px rgba(0, 0, 0, 0.1);
+    --shadow-medium: 0 4px 20px rgba(0, 0, 0, 0.15);
+    --shadow-heavy: 0 8px 30px rgba(0, 0, 0, 0.2);
+    
+    /* Bordas */
+    --border-radius: 8px;
+    --border-radius-sm: 4px;
+    --border-radius-lg: 12px;
+    
+    /* Transições */
+    --transition-fast: 0.15s ease;
+    --transition-normal: 0.3s ease;
+    --transition-slow: 0.5s ease;
+    
+    /* Espaçamentos */
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+    --spacing-xl: 32px;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, var(--bg-color) 0%, #d5dbdb 100%);
+    color: #333;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+.container {
+    max-width: 100%;
+    margin: 0 auto;
+    padding: var(--spacing-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+    min-height: 100vh;
+}
+
+/* ===== CABEÇALHO DO JOGO ===== */
+.game-header {
+    background: var(--header-bg);
+    color: white;
+    padding: var(--spacing-md) var(--spacing-lg);
+    border-radius: var(--border-radius-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow-medium);
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.logo i {
+    font-size: 2.5rem;
+    color: var(--light-square);
+}
+
+.logo h1 {
+    font-family: 'Roboto Slab', serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.game-info {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xl);
+}
+
+.clock {
+    background: rgba(0, 0, 0, 0.3);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--border-radius);
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    min-width: 120px;
+    text-align: center;
+    font-size: 1.1rem;
+}
+
+.game-status {
+    background: var(--secondary-color);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--border-radius);
+    font-weight: 500;
+    min-width: 150px;
+    text-align: center;
+}
+
+/* ===== ÁREA PRINCIPAL DO JOGO ===== */
+.game-area {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: var(--spacing-lg);
+    flex: 1;
+}
+
+/* Painéis dos jogadores */
+.player-panel {
+    background: var(--panel-bg);
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-lg);
+    box-shadow: var(--shadow-light);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-lg);
+    transition: var(--transition-normal);
+}
+
+.player-panel.active {
+    box-shadow: 0 0 0 3px var(--secondary-color);
+}
+
+.player-info {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.player-avatar {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: white;
+}
+
+.player-details h3 {
+    font-size: 1.2rem;
+    margin-bottom: var(--spacing-xs);
+    color: var(--primary-color);
+}
+
+.player-rating {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    color: var(--warning-color);
+    font-weight: 500;
+}
+
+.captured-pieces {
+    flex: 1;
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: var(--border-radius);
+    padding: var(--spacing-md);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+    align-items: flex-start;
+    min-height: 60px;
+}
+
+.captured-piece {
+    font-size: 1.5rem;
+    opacity: 0.8;
+    transition: var(--transition-fast);
+}
+
+.captured-piece:hover {
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+/* Container do tabuleiro */
+.chess-board-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.board-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-sm);
+}
+
+.coordinate-axis {
+    display: flex;
+    color: var(--primary-color);
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.coordinate-axis.horizontal {
+    width: 100%;
+    justify-content: space-around;
+    padding: 0 40px;
+}
+
+.coordinate-axis.vertical {
+    flex-direction: column;
+    height: 100%;
+    justify-content: space-around;
+    padding: 40px 0;
+}
+
+.coordinate-axis span {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Tabuleiro de xadrez */
+.chess-board {
+    width: min(85vw, 600px);
+    height: min(85vw, 600px);
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    border: 4px solid var(--primary-color);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-heavy);
+}
+
+.chess-square {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.chess-square.light {
+    background-color: var(--light-square);
+}
+
+.chess-square.dark {
+    background-color: var(--dark-square);
+}
+
+.chess-square:hover {
+    filter: brightness(0.9);
+}
+
+.chess-square.selected {
+    box-shadow: inset 0 0 0 3px var(--secondary-color);
+    z-index: 1;
+}
+
+.chess-square.valid-move::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background-color: var(--piece-move);
+    border-radius: 50%;
+    opacity: 0.7;
+}
+
+.chess-square.valid-capture::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border: 3px solid var(--piece-capture);
+    border-radius: 50%;
+    opacity: 0.7;
+}
+
+.chess-square.last-move {
+    background-color: var(--piece-highlight) !important;
+}
+
+.chess-piece {
+    font-size: 3.5rem;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    user-select: none;
+    transition: var(--transition-normal);
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.chess-piece.dragging {
+    opacity: 0.8;
+    transform: scale(1.1);
+    z-index: 1000;
+    cursor: grabbing;
+}
+
+.piece-white {
+    color: var(--piece-white);
+    filter: drop-shadow(2px 2px 3px rgba(0, 0, 0, 0.5));
+}
+
+.piece-black {
+    color: var(--piece-black);
+    filter: drop-shadow(2px 2px 3px rgba(255, 255, 255, 0.3));
+}
+
+/* ===== PAINEL DE CONTROLE ===== */
+.control-panel {
+    background: var(--panel-bg);
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-lg);
+    box-shadow: var(--shadow-light);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+}
+
+.control-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.control-section h3 {
+    color: var(--primary-color);
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding-bottom: var(--spacing-xs);
+    border-bottom: 2px solid var(--secondary-color);
+}
+
+.button-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+}
+
+.btn {
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: none;
+    border-radius: var(--border-radius);
+    font-family: 'Poppins', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition-fast);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-xs);
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-light);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn.primary {
+    background: var(--secondary-color);
+    color: white;
+}
+
+.btn.warning {
+    background: var(--accent-color);
+    color: white;
+}
+
+.btn.success {
+    background: var(--success-color);
+    color: white;
+}
+
+.mode-btn {
+    flex: 1;
+    min-width: 120px;
+    background: #f8f9fa;
+    border: 2px solid #dee2e6;
+    color: #495057;
+}
+
+.mode-btn.active {
+    background: var(--secondary-color);
+    border-color: var(--secondary-color);
+    color: white;
+}
+
+.control-btn {
+    flex: 1;
+    min-width: 100px;
+    background: #f8f9fa;
+    border: 2px solid #dee2e6;
+    color: #495057;
+}
+
+/* Configurações */
+.settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--spacing-md);
+}
+
+.setting-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-md);
+}
+
+.setting-item label {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    font-weight: 500;
+    color: var(--primary-color);
+}
+
+.dropdown {
+    padding: var(--spacing-sm);
+    border: 1px solid #dee2e6;
+    border-radius: var(--border-radius);
+    background: white;
+    font-family: 'Poppins', sans-serif;
+    min-width: 120px;
+}
+
+.toggle-switch {
+    position: relative;
+    width: 50px;
+    height: 26px;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-label {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    border-radius: 34px;
+    transition: var(--transition-normal);
+}
+
+.toggle-label:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    border-radius: 50%;
+    transition: var(--transition-normal);
+}
+
+input:checked + .toggle-label {
+    background-color: var(--success-color);
+}
+
+input:checked + .toggle-label:before {
+    transform: translateX(24px);
+}
+
+/* Histórico de movimentos */
+.move-history-container {
+    background: #f8f9fa;
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    border: 1px solid #dee2e6;
+}
+
+.move-history-header {
+    display: grid;
+    grid-template-columns: 60px 1fr 1fr;
+    background: var(--primary-color);
+    color: white;
+    padding: var(--spacing-sm);
+    font-weight: 500;
+}
+
+.move-history {
+    max-height: 200px;
+    overflow-y: auto;
+    padding: var(--spacing-sm);
+}
+
+.move-history-item {
+    display: grid;
+    grid-template-columns: 60px 1fr 1fr;
+    padding: var(--spacing-sm);
+    border-bottom: 1px solid #eee;
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.move-history-item:hover {
+    background: #e9ecef;
+}
+
+.move-history-item.current {
+    background: var(--piece-highlight);
+    font-weight: 500;
+}
+
+.move-number {
+    color: #6c757d;
+    font-weight: 500;
+}
+
+.moves-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: var(--spacing-md);
+    border-top: 1px solid #dee2e6;
+}
+
+.move-count, .turn-indicator {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    font-weight: 500;
+    color: var(--primary-color);
+}
+
+/* Status do jogo */
+.game-status-panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--spacing-md);
+    padding: var(--spacing-md);
+    background: #f8f9fa;
+    border-radius: var(--border-radius);
+    border: 1px solid #dee2e6;
+}
+
+.status-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    color: var(--primary-color);
+}
+
+.status-item i {
+    color: var(--secondary-color);
+    font-size: 1.1rem;
+}
+
+/* ===== MODAIS ===== */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    padding: var(--spacing-md);
+}
+
+.modal-content {
+    background: white;
+    border-radius: var(--border-radius-lg);
+    padding: var(--spacing-xl);
+    max-width: 500px;
+    width: 100%;
+    box-shadow: var(--shadow-heavy);
+    animation: modalSlideIn 0.3s ease;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-50px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-content h3 {
+    color: var(--primary-color);
+    margin-bottom: var(--spacing-md);
+    text-align: center;
+}
+
+/* Modal de promoção */
+.promotion-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--spacing-md);
+    margin: var(--spacing-lg) 0;
+}
+
+.promotion-piece {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-md);
+    border: 2px solid #dee2e6;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    transition: var(--transition-fast);
+}
+
+.promotion-piece:hover {
+    border-color: var(--secondary-color);
+    background: #f8f9fa;
+}
+
+.promotion-piece i {
+    font-size: 3rem;
+    color: var(--primary-color);
+}
+
+/* Modal de fim de jogo */
+.gameover .modal-content {
+    text-align: center;
+    max-width: 600px;
+}
+
+.gameover-result {
+    font-size: 1.5rem;
+    color: var(--primary-color);
+    margin: var(--spacing-lg) 0;
+    padding: var(--spacing-lg);
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+    border-radius: var(--border-radius);
+}
+
+.gameover-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-lg);
+    margin: var(--spacing-xl) 0;
+    padding: var(--spacing-lg);
+    background: #f8f9fa;
+    border-radius: var(--border-radius);
+}
+
+.stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+}
+
+.stat span {
+    color: #6c757d;
+    font-size: 0.9rem;
+}
+
+.stat strong {
+    color: var(--primary-color);
+    font-size: 1.2rem;
+}
+
+.gameover-actions {
+    display: flex;
+    gap: var(--spacing-md);
+    justify-content: center;
+}
+
+/* Modal de configurações */
+.settings .modal-content {
+    max-width: 800px;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.settings-group {
+    margin-bottom: var(--spacing-xl);
+    padding-bottom: var(--spacing-lg);
+    border-bottom: 1px solid #dee2e6;
+}
+
+.settings-group h3 {
+    color: var(--primary-color);
+    margin-bottom: var(--spacing-md);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    text-align: left;
+}
+
+.setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--spacing-sm) 0;
+    border-bottom: 1px solid #f8f9fa;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    cursor: pointer;
+    flex: 1;
+}
+
+.checkbox-label input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+.modal-actions {
+    display: flex;
+    gap: var(--spacing-md);
+    justify-content: center;
+    margin-top: var(--spacing-xl);
+}
+
+/* ===== RODAPÉ ===== */
+.game-footer {
+    background: var(--footer-bg);
+    color: white;
+    padding: var(--spacing-md) var(--spacing-lg);
+    border-radius: var(--border-radius-lg);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--spacing-md);
+}
+
+.footer-left p {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    font-size: 0.9rem;
+}
+
+.footer-center {
+    display: flex;
+    gap: var(--spacing-md);
+}
+
+.footer-btn {
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: var(--spacing-xs) var(--spacing-md);
+}
+
+.footer-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.footer-right {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    font-size: 0.9rem;
+}
+
+/* ===== RESPONSIVIDADE ===== */
+@media (max-width: 1200px) {
+    .game-area {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto;
+    }
+    
+    .player-panel {
+        flex-direction: row;
+        align-items: center;
+    }
+    
+    .captured-pieces {
+        min-height: 40px;
+    }
+    
+    .chess-board {
+        width: min(90vw, 500px);
+        height: min(90vw, 500px);
+    }
+}
+
+@media (max-width: 768px) {
+    .container {
+        padding: var(--spacing-sm);
+        gap: var(--spacing-md);
+    }
+    
+    .game-header {
+        flex-direction: column;
+        gap: var(--spacing-md);
+        padding: var(--spacing-md);
+    }
+    
+    .game-info {
+        flex-direction: column;
+        gap: var(--spacing-md);
+        width: 100%;
+    }
+    
+    .clock, .game-status {
+        width: 100%;
+    }
+    
+    .chess-piece {
+        font-size: 2.8rem;
+    }
+    
+    .button-group {
+        justify-content: center;
+    }
+    
+    .btn {
+        padding: var(--spacing-sm);
+        font-size: 0.85rem;
+        min-width: auto;
+    }
+    
+    .settings-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .game-footer {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .footer-center {
+        order: -1;
+    }
+}
+
+@media (max-width: 480px) {
+    .logo h1 {
+        font-size: 1.2rem;
+    }
+    
+    .player-panel {
+        flex-direction: column;
+        padding: var(--spacing-md);
+    }
+    
+    .chess-piece {
+        font-size: 2.2rem;
+    }
+    
+    .control-panel {
+        padding: var(--spacing-md);
+    }
+    
+    .gameover-stats {
+        grid-template-columns: 1fr;
+    }
+    
+    .modal-content {
+        padding: var(--spacing-md);
+    }
+}
+
+/* ===== ANIMAÇÕES ===== */
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideInRight {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slideInLeft {
+    from { transform: translateX(-100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+.pulse {
+    animation: pulse 2s infinite;
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease;
+}
+
+.slide-in-right {
+    animation: slideInRight 0.3s ease;
+}
+
+.slide-in-left {
+    animation: slideInLeft 0.3s ease;
+}
+
+/* ===== ESTILOS ESPECÍFICOS PARA ESTADOS DO JOGO ===== */
+.check-warning {
+    animation: pulse 1s infinite;
+    background-color: rgba(231, 76, 60, 0.2) !important;
+}
+
+.checkmate {
+    background: linear-gradient(45deg, var(--accent-color), #c0392b) !important;
+    color: white !important;
+}
+
+.stalemate {
+    background: linear-gradient(45deg, #7f8c8d, #95a5a6) !important;
+    color: white !important;
+}
+
+.draw {
+    background: linear-gradient(45deg, #f39c12, #e67e22) !important;
+    color: white !important;
+}
+
+.victory {
+    background: linear-gradient(45deg, #27ae60, #229954) !important;
+    color: white !important;
+}
+
+/* Estilos para diferentes cores de tabuleiro */
+.board-color-green .chess-square.light {
+    background-color: #e9edcc;
+}
+
+.board-color-green .chess-square.dark {
+    background-color: #779954;
+}
+
+.board-color-blue .chess-square.light {
+    background-color: #eaeaea;
+}
+
+.board-color-blue .chess-square.dark {
+    background-color: #7c9ebf;
+}
+
+.board-color-dark .chess-square.light {
+    background-color: #808080;
+}
+
+.board-color-dark .chess-square.dark {
+    background-color: #404040;
+}
+
+/* Estilos para tamanhos de peças */
+.piece-size-small .chess-piece {
+    font-size: 2.5rem;
+}
+
+.piece-size-large .chess-piece {
+    font-size: 4rem;
+}
+
+/* Estilos para animações */
+.animation-slow .chess-piece {
+    transition: all 0.5s ease;
+}
+
+.animation-fast .chess-piece {
+    transition: all 0.15s ease;
+}
+
+.animation-none .chess-piece {
+    transition: none;
+}
+
+/* Estilos para arrastar peças */
+.drag-ghost {
+    opacity: 0.5;
+    transform: scale(0.8);
+}
+
+/* Estilos para dicas */
+.hint-move {
+    animation: pulse 1s infinite;
+    box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.8) !important;
+}
+
+/* Estilos para histórico de movimentos */
+.move-history-item.best-move {
+    background-color: rgba(46, 204, 113, 0.1);
+    border-left: 3px solid var(--success-color);
+}
+
+.move-history-item.blunder {
+    background-color: rgba(231, 76, 60, 0.1);
+    border-left: 3px solid var(--accent-color);
+}
+
+/* Estilos para status de conexão */
+.connection-online {
+    color: var(--success-color);
+}
+
+.connection-offline {
+    color: var(--accent-color);
+}
+
+/* Estilos para notificações */
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: white;
+    padding: var(--spacing-md);
+    border-radius: var(--border-radius);
+    box-shadow: var(--shadow-heavy);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    z-index: 1000;
+    animation: slideInRight 0.3s ease;
+}
+
+.notification.success {
+    border-left: 4px solid var(--success-color);
+}
+
+.notification.error {
+    border-left: 4px solid var(--accent-color);
+}
+
+.notification.warning {
+    border-left: 4px solid var(--warning-color);
+}
+
+.notification.info {
+    border-left: 4px solid var(--secondary-color);
+}
+
+/* Estilos para loading */
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    border-radius: inherit;
+}
+
+.loading-spinner {
+    width: 50px;
+    height: 50px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid var(--secondary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Estilos para pontuação da IA */
+.ai-evaluation {
+    position: absolute;
+    top: -30px;
+    left: 0;
+    right: 0;
+    background: var(--primary-color);
+    color: white;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    border-radius: var(--border-radius-sm);
+    font-size: 0.8rem;
+    text-align: center;
+    opacity: 0.9;
+}
+
+/* Estilos para tutorial */
+.tutorial-highlight {
+    position: relative;
+    z-index: 1000;
+    animation: pulse 2s infinite;
+}
+
+.tutorial-highlight::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    right: -5px;
+    bottom: -5px;
+    border: 3px solid var(--secondary-color);
+    border-radius: var(--border-radius);
+    animation: pulse 2s infinite;
+}
+/**
+ * SISTEMA DE SONS DO JOGO DE XADREZ
+ * Gerencia todos os efeitos sonoros do jogo
+ */
+
+class SoundManager {
+    constructor() {
+        this.sounds = {};
+        this.audioContext = null;
+        this.masterVolume = 0.7;
+        this.enabled = true;
+        this.volumeLevels = {
+            master: 70,
+            move: 80,
+            capture: 90,
+            check: 100,
+            castle: 80,
+            promotion: 80,
+            illegal: 60,
+            click: 50,
+            background: 40
+        };
+        
+        this.soundTypes = {
+            MOVE: 'move',
+            CAPTURE: 'capture',
+            CHECK: 'check',
+            CHECKMATE: 'checkmate',
+            CASTLE: 'castle',
+            PROMOTION: 'promotion',
+            ILLEGAL: 'illegal',
+            CLICK: 'click',
+            BACKGROUND: 'background',
+            VICTORY: 'victory',
+            DEFEAT: 'defeat',
+            DRAW: 'draw',
+            NOTIFICATION: 'notification',
+            HOVER: 'hover',
+            PIECE_PICKUP: 'piece_pickup',
+            PIECE_DROP: 'piece_drop',
+            COUNTDOWN: 'countdown',
+            TIMER_ALERT: 'timer_alert',
+            MENU_OPEN: 'menu_open',
+            MENU_CLOSE: 'menu_close',
+            GAME_START: 'game_start',
+            GAME_END: 'game_end'
+        };
+        
+        this.soundPresets = {
+            CLASSIC: 'classic',
+            MODERN: 'modern',
+            FANTASY: 'fantasy',
+            MINIMAL: 'minimal',
+            CARTOON: 'cartoon'
+        };
+        
+        this.currentPreset = this.soundPresets.CLASSIC;
+        this.backgroundMusic = null;
+        this.isMusicPlaying = false;
+        this.musicVolume = 0.3;
+        
+        this.init();
+    }
+    
+    /**
+     * Inicializa o sistema de sons
+     */
+    init() {
+        this.createAudioContext();
+        this.loadDefaultSounds();
+        this.createFallbackSounds();
+        this.loadSoundPresets();
+        this.setupEventListeners();
+        
+        // Tenta carregar sons externos
+        this.loadExternalSounds();
+        
+        console.log('SoundManager inicializado com sucesso');
+    }
+    
+    /**
+     * Cria o contexto de áudio
+     */
+    createAudioContext() {
+        try {
+            this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            console.log('AudioContext criado com sucesso');
+        } catch (e) {
+            console.warn('AudioContext não suportado, usando fallback:', e);
+            this.audioContext = null;
+        }
+    }
+    
+    /**
+     * Carrega sons padrão do jogo
+     */
+    loadDefaultSounds() {
+        const soundElements = {
+            [this.soundTypes.MOVE]: document.getElementById('sound-move'),
+            [this.soundTypes.CAPTURE]: document.getElementById('sound-capture'),
+            [this.soundTypes.CHECK]: document.getElementById('sound-check'),
+            [this.soundTypes.CHECKMATE]: document.getElementById('sound-checkmate'),
+            [this.soundTypes.CASTLE]: document.getElementById('sound-castle'),
+            [this.soundTypes.PROMOTION]: document.getElementById('sound-promotion'),
+            [this.soundTypes.ILLEGAL]: document.getElementById('sound-illegal'),
+            [this.soundTypes.CLICK]: document.getElementById('sound-click')
+        };
+        
+        Object.keys(soundElements).forEach(type => {
+            if (soundElements[type]) {
+                this.sounds[type] = {
+                    element: soundElements[type],
+                    buffer: null,
+                    isLoading: false,
+                    lastPlayed: 0
+                };
+                
+                // Tenta decodificar o áudio se AudioContext estiver disponível
+                if (this.audioContext && soundElements[type].src) {
+                    this.decodeAudioData(type, soundElements[type].src);
+                }
+            }
+        });
+    }
+    
+    /**
+     * Decodifica dados de áudio
+     */
+    decodeAudioData(soundType, url) {
+        if (this.sounds[soundType].isLoading) return;
+        
+        this.sounds[soundType].isLoading = true;
+        
+        fetch(url)
+            .then(response => response.arrayBuffer())
+            .then(arrayBuffer => this.audioContext.decodeAudioData(arrayBuffer))
+            .then(audioBuffer => {
+                this.sounds[soundType].buffer = audioBuffer;
+                this.sounds[soundType].isLoading = false;
+                console.log(`Som ${soundType} carregado com sucesso`);
+            })
+            .catch(error => {
+                console.warn(`Erro ao carregar som ${soundType}:`, error);
+                this.sounds[soundType].isLoading = false;
+            });
+    }
+    
+    /**
+     * Cria sons de fallback usando Web Audio API
+     */
+    createFallbackSounds() {
+        if (!this.audioContext) return;
+        
+        // Sons básicos gerados programaticamente
+        this.createFallbackSound(this.soundTypes.MOVE, this.generateMoveSound.bind(this));
+        this.createFallbackSound(this.soundTypes.CAPTURE, this.generateCaptureSound.bind(this));
+        this.createFallbackSound(this.soundTypes.CHECK, this.generateCheckSound.bind(this));
+        this.createFallbackSound(this.soundTypes.CLICK, this.generateClickSound.bind(this));
+        this.createFallbackSound(this.soundTypes.ILLEGAL, this.generateIllegalSound.bind(this));
+    }
+    
+    /**
+     * Cria um som de fallback
+     */
+    createFallbackSound(soundType, generatorFunction) {
+        if (!this.sounds[soundType] || !this.sounds[soundType].buffer) {
+            try {
+                const buffer = generatorFunction();
+                if (buffer) {
+                    if (!this.sounds[soundType]) {
+                        this.sounds[soundType] = {};
+                    }
+                    this.sounds[soundType].buffer = buffer;
+                    this.sounds[soundType].isFallback = true;
+                }
+            } catch (e) {
+                console.warn(`Erro ao criar fallback para ${soundType}:`, e);
+            }
+        }
+    }
+    
+    /**
+     * Gera som de movimento (fallback)
+     */
+    generateMoveSound() {
+        if (!this.audioContext) return null;
+        
+        const duration = 0.1;
+        const sampleRate = this.audioContext.sampleRate;
+        const frameCount = duration * sampleRate;
+        const buffer = this.audioContext.createBuffer(1, frameCount, sampleRate);
+        const data = buffer.getChannelData(0);
+        
+        for (let i = 0; i < frameCount; i++) {
+            const t = i / sampleRate;
+            // Som suave de deslize
+            data[i] = Math.sin(2 * Math.PI * 800 * t) * Math.exp(-15 * t);
+        }
+        
+        return buffer;
+    }
+    
+    /**
+     * Gera som de captura (fallback)
+     */
+    generateCaptureSound() {
+        if (!this.audioContext) return null;
+        
+        const duration = 0.15;
+        const sampleRate = this.audioContext.sampleRate;
+        const frameCount = duration * sampleRate;
+        const buffer = this.audioContext.createBuffer(1, frameCount, sampleRate);
+        const data = buffer.getChannelData(0);
+        
+        for (let i = 0; i < frameCount; i++) {
+            const t = i / sampleRate;
+            // Som mais "pesado" para captura
+            const frequency = 400 * Math.exp(-5 * t);
+            data[i] = Math.sin(2 * Math.PI * frequency * t) * Math.exp(-20 * t);
+        }
+        
+        return buffer;
+    }
+    
+    /**
+     * Gera som de xeque (fallback)
+     */
+    generateCheckSound() {
+        if (!this.audioContext) return null;
+        
+        const duration = 0.3;
+        const sampleRate = this.audioContext.sampleRate;
+        const frameCount = duration * sampleRate;
+        const buffer = this.audioContext.createBuffer(1, frameCount, sampleRate);
+        const data = buffer.getChannelData(0);
+        
+        for (let i = 0; i < frameCount; i++) {
+            const t = i / sampleRate;
+            // Som de alerta/aviso
+            const frequency = 600 + 200 * Math.sin(2 * Math.PI * 5 * t);
+            data[i] = Math.sin(2 * Math.PI * frequency * t) * Math.exp(-10 * t);
+        }
+        
+        return buffer;
+    }
+    
+    /**
+     * Gera som de clique (fallback)
+     */
+    generateClickSound() {
+        if (!this.audioContext) return null;
+        
+        const duration = 0.05;
+        const sampleRate = this.audioContext.sampleRate;
+        const frameCount = duration * sampleRate;
+        const buffer = this.audioContext.createBuffer(1, frameCount, sampleRate);
+        const data = buffer.getChannelData(0);
+        
+        for (let i = 0; i < frameCount; i++) {
+            const t = i / sampleRate;
+            // Som curto e agudo
+            data[i] = Math.sin(2 * Math.PI * 1200 * t) * Math.exp(-100 * t);
+        }
+        
+        return buffer;
+    }
+    
+    /**
+     * Gera som de movimento ilegal (fallback)
+     */
+    generateIllegalSound() {
+        if (!this.audioContext) return null;
+        
+        const duration = 0.2;
+        const sampleRate = this.audioContext.sampleRate;
+        const frameCount = duration * sampleRate;
+        const buffer = this.audioContext.createBuffer(1, frameCount, sampleRate);
+        const data = buffer.getChannelData(0);
+        
+        for (let i = 0; i < frameCount; i++) {
+            const t = i / sampleRate;
+            // Som de erro/negação
+            const frequency = 300 - 100 * Math.sin(2 * Math.PI * 3 * t);
+            data[i] = Math.sin(2 * Math.PI * frequency * t) * Math.exp(-15 * t);
+        }
+        
+        return buffer;
+    }
+    
+    /**
+     * Carrega sons externos adicionais
+     */
+    loadExternalSounds() {
+        // URLs de sons adicionais
+        const externalSounds = {
+            [this.soundTypes.VICTORY]: 'https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3',
+            [this.soundTypes.DEFEAT]: 'https://assets.mixkit.co/sfx/preview/mixkit-losing-bleeps-2026.mp3',
+            [this.soundTypes.DRAW]: 'https://assets.mixkit.co/sfx/preview/mixkit-game-show-wrong-answer-buzz-950.mp3',
+            [this.soundTypes.NOTIFICATION]: 'https://assets.mixkit.co/sfx/preview/mixkit-correct-answer-tone-2870.mp3',
+            [this.soundTypes.HOVER]: 'https://assets.mixkit.co/sfx/preview/mixkit-select-click-1109.mp3',
+            [this.soundTypes.GAME_START]: 'https://assets.mixkit.co/sfx/preview/mixkit-game-show-intro-331.mp3',
+            [this.soundTypes.GAME_END]: 'https://assets.mixkit.co/sfx/preview/mixkit-game-over-tetris-2047.mp3'
+        };
+        
+        // Carrega apenas se o usuário permitir e tiver conexão
+        if (navigator.onLine && this.enabled) {
+            Object.keys(externalSounds).forEach(type => {
+                this.loadSoundFromURL(type, externalSounds[type]);
+            });
+        }
+    }
+    
+    /**
+     * Carrega som de uma URL
+     */
+    loadSoundFromURL(soundType, url) {
+        if (this.sounds[soundType] && this.sounds[soundType].buffer) return;
+        
+        if (!this.sounds[soundType]) {
+            this.sounds[soundType] = {
+                buffer: null,
+                isLoading: false,
+                lastPlayed: 0
+            };
+        }
+        
+        if (this.audioContext) {
+            this.decodeAudioData(soundType, url);
+        } else {
+            // Fallback para elemento de áudio HTML
+            const audio = new Audio();
+            audio.src = url;
+            audio.preload = 'auto';
+            
+            this.sounds[soundType].element = audio;
+            this.sounds[soundType].isLoading = false;
+        }
+    }
+    
+    /**
+     * Carrega presets de som
+     */
+    loadSoundPresets() {
+        this.presetConfigs = {
+            [this.soundPresets.CLASSIC]: {
+                description: 'Sons clássicos de xadrez',
+                volumes: { move: 80, capture: 90, check: 100 }
+            },
+            [this.soundPresets.MODERN]: {
+                description: 'Sons modernos e suaves',
+                volumes: { move: 70, capture: 80, check: 90 }
+            },
+            [this.soundPresets.FANTASY]: {
+                description: 'Sons épicos e mágicos',
+                volumes: { move: 85, capture: 95, check: 100 }
+            },
+            [this.soundPresets.MINIMAL]: {
+                description: 'Sons mínimos e discretos',
+                volumes: { move: 50, capture: 60, check: 70 }
+            },
+            [this.soundPresets.CARTOON]: {
+                description: 'Sons divertidos e exagerados',
+                volumes: { move: 90, capture: 100, check: 100 }
+            }
+        };
+    }
+    
+    /**
+     * Configura listeners de eventos
+     */
+    setupEventListeners() {
+        // Listener para o toggle de som
+        const soundToggle = document.getElementById('sound-toggle');
+        if (soundToggle) {
+            soundToggle.addEventListener('change', (e) => {
+                this.setEnabled(e.target.checked);
+            });
+        }
+        
+        // Listeners para controles de volume
+        const volumeControls = ['master-volume', 'move-volume', 'capture-volume', 'check-volume'];
+        volumeControls.forEach(id => {
+            const control = document.getElementById(id);
+            if (control) {
+                control.addEventListener('input', (e) => {
+                    this.updateVolumeLevel(id.replace('-volume', ''), parseInt(e.target.value));
+                });
+            }
+        });
+        
+        // Listener para presets de som
+        document.addEventListener('soundPresetChange', (e) => {
+            if (e.detail && e.detail.preset) {
+                this.setSoundPreset(e.detail.preset);
+            }
+        });
+        
+        // Pausa sons quando a página não está visível
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                this.pauseAll();
+            }
+        });
+    }
+    
+    /**
+     * Toca um som específico
+     */
+    play(soundType, options = {}) {
+        if (!this.enabled) return;
+        
+        const now = Date.now();
+        const sound = this.sounds[soundType];
+        
+        // Evita spam de sons (cooldown de 50ms)
+        if (sound && now - sound.lastPlayed < 50) {
+            return;
+        }
+        
+        const volume = options.volume || this.getVolumeForType(soundType);
+        const rate = options.playbackRate || 1.0;
+        const pan = options.pan || 0;
+        
+        if (sound) {
+            sound.lastPlayed = now;
+            
+            // Tenta usar AudioContext primeiro
+            if (this.audioContext && sound.buffer) {
+                this.playWithAudioContext(soundType, volume, rate, pan);
+            } 
+            // Fallback para elemento de áudio HTML
+            else if (sound.element) {
+                this.playWithAudioElement(soundType, volume
+          /**
+ * SISTEMA DE REGRAS DO XADREZ
+ * Implementa todas as regras do jogo: movimento, captura, xeque, roque, en passant, etc.
+ */
+
+class ChessRules {
+    constructor() {
+        this.board = null;
+        this.gameState = {
+            turn: 'white',
+            castlingRights: {
+                white: { kingSide: true, queenSide: true },
+                black: { kingSide: true, queenSide: true }
+            },
+            enPassantTarget: null,
+            halfMoveClock: 0,
+            fullMoveNumber: 1,
+            check: false,
+            checkmate: false,
+            stalemate: false,
+            draw: false,
+            gameOver: false,
+            moveHistory: [],
+            capturedPieces: {
+                white: [],
+                black: []
+            },
+            repetitionCount: {}
+        };
+        
+        this.pieceTypes = {
+            PAWN: 'pawn',
+            KNIGHT: 'knight',
+            BISHOP: 'bishop',
+            ROOK: 'rook',
+            QUEEN: 'queen',
+            KING: 'king'
+        };
+        
+        this.pieceSymbols = {
+            white: {
+                pawn: '♙',
+                knight: '♘',
+                bishop: '♗',
+                rook: '♖',
+                queen: '♕',
+                king: '♔'
+            },
+            black: {
+                pawn: '♟',
+                knight: '♞',
+                bishop: '♝',
+                rook: '♜',
+                queen: '♛',
+                king: '♚'
+            }
+        };
+        
+        this.moveDirections = {
+            pawn: {
+                white: [[-1, 0], [-2, 0], [-1, -1], [-1, 1]],
+                black: [[1, 0], [2, 0], [1, -1], [1, 1]]
+            },
+            knight: [[-2, -1], [-2, 1], [-1, -2], [-1, 2], [1, -2], [1, 2], [2, -1], [2, 1]],
+            bishop: [[-1, -1], [-1, 1], [1, -1], [1, 1]],
+            rook: [[-1, 0], [1, 0], [0, -1], [0, 1]],
+            queen: [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]],
+            king: [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]]
+        };
+        
+        this.settings = {
+            enPassantEnabled: true,
+            castlingEnabled: true,
+            pawnDoubleMoveEnabled: true,
+            autoQueenPromotion: true,
+            fiftyMoveRuleEnabled: true,
+            threefoldRepetition: true
+        };
+        
+        this.init();
+    }
+    
+    /**
+     * Inicializa o tabuleiro
+     */
+    init() {
+        this.createInitialBoard();
+        this.calculateAllLegalMoves();
+        console.log('ChessRules inicializado com tabuleiro padrão');
+    }
+    
+    /**
+     * Cria o tabuleiro inicial
+     */
+    createInitialBoard() {
+        this.board = Array(8).fill().map(() => Array(8).fill(null));
+        
+        // Posiciona as peças brancas
+        this.board[0][0] = { type: this.pieceTypes.ROOK, color: 'white', hasMoved: false };
+        this.board[0][1] = { type: this.pieceTypes.KNIGHT, color: 'white', hasMoved: false };
+        this.board[0][2] = { type: this.pieceTypes.BISHOP, color: 'white', hasMoved: false };
+        this.board[0][3] = { type: this.pieceTypes.QUEEN, color: 'white', hasMoved: false };
+        this.board[0][4] = { type: this.pieceTypes.KING, color: 'white', hasMoved: false };
+        this.board[0][5] = { type: this.pieceTypes.BISHOP, color: 'white', hasMoved: false };
+        this.board[0][6] = { type: this.pieceTypes.KNIGHT, color: 'white', hasMoved: false };
+        this.board[0][7] = { type: this.pieceTypes.ROOK, color: 'white', hasMoved: false };
+        
+        // Posiciona os peões brancos
+        for (let col = 0; col < 8; col++) {
+            this.board[1][col] = { type: this.pieceTypes.PAWN, color: 'white', hasMoved: false };
+        }
+        
+        // Posiciona as peças pretas
+        this.board[7][0] = { type: this.pieceTypes.ROOK, color: 'black', hasMoved: false };
+        this.board[7][1] = { type: this.pieceTypes.KNIGHT, color: 'black', hasMoved: false };
+        this.board[7][2] = { type: this.pieceTypes.BISHOP, color: 'black', hasMoved: false };
+        this.board[7][3] = { type: this.pieceTypes.QUEEN, color: 'black', hasMoved: false };
+        this.board[7][4] = { type: this.pieceTypes.KING, color: 'black', hasMoved: false };
+        this.board[7][5] = { type: this.pieceTypes.BISHOP, color: 'black', hasMoved: false };
+        this.board[7][6] = { type: this.pieceTypes.KNIGHT, color: 'black', hasMoved: false };
+        this.board[7][7] = { type: this.pieceTypes.ROOK, color: 'black', hasMoved: false };
+        
+        // Posiciona os peões pretos
+        for (let col = 0; col < 8; col++) {
+            this.board[6][col] = { type: this.pieceTypes.PAWN, color: 'black', hasMoved: false };
+        }
+    }
+    
+    /**
+     * Retorna o símbolo Unicode para uma peça
+     */
+    getPieceSymbol(piece) {
+        if (!piece) return '';
+        return this.pieceSymbols[piece.color][piece.type];
+    }
+    
+    /**
+     * Verifica se uma posição está dentro do tabuleiro
+     */
+    isInBoard(row, col) {
+        return row >= 0 && row < 8 && col >= 0 && col < 8;
+    }
+    
+    /**
+     * Verifica se uma casa está vazia
+     */
+    isEmptySquare(row, col) {
+        return this.isInBoard(row, col) && this.board[row][col] === null;
+    }
+    
+    /**
+     * Verifica se uma casa contém uma peça da cor especificada
+     */
+    isOpponentPiece(row, col, color) {
+        return this.isInBoard(row, col) && 
+               this.board[row][col] !== null && 
+               this.board[row][col].color !== color;
+    }
+    
+    /**
+     * Verifica se uma casa contém uma peça aliada
+     */
+    isAllyPiece(row, col, color) {
+        return this.isInBoard(row, col) && 
+               this.board[row][col] !== null && 
+               this.board[row][col].color === color;
+    }
+    
+    /**
+     * Calcula todos os movimentos legais para o jogador atual
+     */
+    calculateAllLegalMoves() {
+        const legalMoves = [];
+        const color = this.gameState.turn;
+        
+        // Primeiro, encontra todos os movimentos possíveis
+        const allPossibleMoves = this.getAllPossibleMoves(color);
+        
+        // Filtra movimentos que deixariam o próprio rei em xeque
+        for (const move of allPossibleMoves) {
+            if (this.isMoveLegal(move.from, move.to, color)) {
+                legalMoves.push(move);
+            }
+        }
+        
+        return legalMoves;
+    }
+    
+    /**
+     * Obtém todos os movimentos possíveis (sem verificar xeque próprio)
+     */
+    getAllPossibleMoves(color) {
+        const moves = [];
+        
+        for (let row = 0; row < 8; row++) {
+            for (let col = 0; col < 8; col++) {
+                const piece = this.board[row][col];
+                if (piece && piece.color === color) {
+                    const pieceMoves = this.getPieceMoves(row, col, piece);
+                    pieceMoves.forEach(to => {
+                        moves.push({
+                            from: { row, col },
+                            to: { row: to.row, col: to.col },
+                            piece: piece,
+                            type: this.getMoveType(piece, row, col, to.row, to.col)
+                        });
+                    });
+                }
+            }
+        }
+        
+        return moves;
+    }
+    
+    /**
+     * Obtém movimentos possíveis para uma peça específica
+     */
+    getPieceMoves(row, col, piece) {
+        const moves = [];
+        
+        switch (piece.type) {
+            case this.pieceTypes.PAWN:
+                moves.push(...this.getPawnMoves(row, col, piece.color));
+                break;
+            case this.pieceTypes.KNIGHT:
+                moves.push(...this.getKnightMoves(row, col, piece.color));
+                break;
+            case this.pieceTypes.BISHOP:
+                moves.push(...this.getSlidingMoves(row, col, piece.color, this.moveDirections.bishop));
+                break;
+            case this.pieceTypes.ROOK:
+                moves.push(...this.getSlidingMoves(row, col, piece.color, this.moveDirections.rook));
+                break;
+            case this.pieceTypes.QUEEN:
+                moves.push(...this.getSlidingMoves(row, col, piece.color, this.moveDirections.queen));
+                break;
+            case this.pieceTypes.KING:
+                moves.push(...this.getKingMoves(row, col, piece.color));
+                break;
+        }
+        
+        return moves;
+    }
+    
+    /**
+     * Obtém movimentos do peão
+     */
+    getPawnMoves(row, col, color) {
+        const moves = [];
+        const direction = color === 'white' ? -1 : 1;
+        const startRow = color === 'white' ? 1 : 6;
+        
+        // Movimento para frente
+        if (this.isEmptySquare(row + direction, col)) {
+            moves.push({ row: row + direction, col });
+            
+            // Movimento duplo do primeiro movimento
+            if (row === startRow && this.isEmptySquare(row + 2 * direction, col)) {
+                moves.push({ row: row + 2 * direction, col });
+            }
+        }
+        
+        // Capturas diagonais
+        const captureCols = [col - 1, col + 1];
+        for (const captureCol of captureCols) {
+            if (this.isOpponentPiece(row + direction, captureCol, color)) {
+                moves.push({ row: row + direction, col: captureCol });
+            }
+            
+            // En passant
+            if (this.settings.enPassantEnabled && this.gameState.enPassantTarget) {
+                const epRow = this.gameState.enPassantTarget.row;
+                const epCol = this.gameState.enPassantTarget.col;
+                
+                if (row + direction === epRow && captureCol === epCol) {
+                    moves.push({ row: row + direction, col: captureCol, enPassant: true });
+                }
+            }
+        }
+        
+        return moves;
+    }
+    
+    /**
+     * Obtém movimentos do cavalo
+     */
+    getKnightMoves(row, col, color) {
+        const moves = [];
+        
+        for (const [dr, dc] of this.moveDirections.knight) {
+            const newRow = row + dr;
+            const newCol = col + dc;
+            
+            if (this.isInBoard(newRow, newCol) && 
+                !this.isAllyPiece(newRow, newCol, color)) {
+                moves.push({ row: newRow, col: newCol });
+            }
+        }
+        
+        return moves;
+    }
+    
+    /**
+     * Obtém movimentos de peças deslizantes (bispo, torre, rainha)
+     */
+    getSlidingMoves(row, col, color, directions) {
+        const moves = [];
+        
+        for (const [dr, dc] of directions) {
+            let currentRow = row + dr;
+            let currentCol = col + dc;
+            
+            while (this.isInBoard(currentRow, currentCol)) {
+                if (this.isEmptySquare(currentRow, currentCol)) {
+                    moves.push({ row: currentRow, col: currentCol });
+                } else if (this.isOpponentPiece(currentRow, currentCol, color)) {
+                    moves.push({ row: currentRow, col: currentCol });
+                    break;
+                } else {
+                    break;
+                }
+                
+                currentRow += dr;
+                currentCol += dc;
+            }
+        }
+        
+        return moves;
+    }
+    
+    /**
+     * Obtém movimentos do rei
+     */
+    getKingMoves(row, col, color) {
+        const moves = [];
+        
+        // Movimentos normais
+        for (const [dr, dc] of this.moveDirections.king) {
+            const newRow = row + dr;
+            const newCol = col + dc;
+            
+            if (this.isInBoard(newRow, newCol) && 
+                !this.isAllyPiece(newRow, newCol, color)) {
+                moves.push({ row: newRow, col: newCol });
+            }
+        }
+        
+        // Roque
+        if (this.settings.castlingEnabled && !piece.hasMoved) {
+            moves.push(...this.getCastlingMoves(row, col, color));
+        }
+        
+        return moves;
+    }
+    
+    /**
+     * Obtém movimentos de roque
+     */
+    getCastlingMoves(row, col, color) {
+        const moves = [];
+        const castlingRights = this.gameState.castlingRights[color];
+        
+        // Roque curto (lado do rei)
+        if (castlingRights.kingSide) {
+            const pathClear = this.isCastlingPathClear(row, col, 'kingSide', color);
+            const notInCheck = !this.isKingInCheck(color);
+            const pathSafe = this.isCastlingPathSafe(row, col, 'kingSide', color);
+            
+            if (pathClear && notInCheck && pathSafe) {
+                moves.push({ 
+                    row, 
+                    col: col + 2, 
+                    castling: 'kingSide',
+                    rookFrom: { row, col: 7 },
+                    rookTo: { row, col: 5 }
+                });
+            }
+        }
+        
+        // Roque longo (lado da rainha)
+        if (castlingRights.queenSide) {
+            const pathClear = this.isCastlingPathClear(row, col, 'queenSide', color);
+            const notInCheck = !this.isKingInCheck(color);
+            const pathSafe = this.isCastlingPathSafe(row, col, 'queenSide', color);
+            
+            if (pathClear && notInCheck && pathSafe) {
+                moves.push({ 
+                    row, 
+                    col: col - 2, 
+                    castling: 'queenSide',
+                    rookFrom: { row, col: 0 },
+                    rookTo: { row, col: 3 }
+                });
+            }
+        }
+        
+        return moves;
+    }
+    
+    /**
+     * Verifica se o caminho do roque está livre
+     */
+    isCastlingPathClear(row, col, side, color) {
+        if (side === 'kingSide') {
+            // Verifica casas f1 e g1 (branco) ou f8 e g8 (preto)
+            return this.isEmptySquare(row, col + 1) && 
+                   this.isEmptySquare(row, col + 2);
+        } else {
+            // Verifica casas d1, c1 e b1 (branco) ou d8, c8 e b8 (preto)
+            return this.isEmptySquare(row, col - 1) && 
+                   this.isEmptySquare(row, col - 2) && 
+                   this.isEmptySquare(row, col - 3);
+        }
+    }
+    
+    /**
+     * Verifica se o caminho do roque está seguro (não sob ataque)
+     */
+    isCastlingPathSafe(row, col, side, color) {
+        if (side === 'kingSide') {
+            // Verifica se as casas que o rei passa não estão sob ataque
+            return !this.isSquareAttacked(row, col + 1, color) &&
+                   !this.isSquareAttacked(row, col + 2, color);
+        } else {
+            // Verifica se as casas que o rei passa não estão sob ataque
+            return !this.isSquareAttacked(row, col - 1, color) &&
+                   !this.isSquareAttacked(row, col - 2, color);
+        }
+    }
+    
+    /**
+     * Verifica se um movimento é legal (não deixa o rei em xeque)
+     */
+    isMoveLegal(from, to, color) {
+        // Faz uma cópia do tabuleiro para simulação
+        const originalBoard = this.cloneBoard();
+        const originalState = JSON.parse(JSON.stringify(this.gameState));
+        
+        // Executa o movimento na cópia
+        this.makeMoveOnBoard(from, to, true);
+        
+        // Verifica se o rei está em xeque após o movimento
+        const kingInCheck = this.isKingInCheck(color);
+        
+        // Restaura o estado original
+        this.board = originalBoard;
+        this.gameState = originalState;
+        
+        return !kingInCheck;
+    }
+    
+    /**
+     * Verifica se o rei da cor especificada está em xeque
+     */
+    isKingInCheck(color) {
+        const kingPos = this.findKingPosition(color);
+        if (!kingPos) return false;
+        
+        return this.isSquareAttacked(kingPos.row, kingPos.col, color);
+    }
+    
+    /**
+     * Encontra a posição do rei
+     */
+    findKingPosition(color) {
+        for (let row = 0; row < 8; row++) {
+            for (let col = 0; col < 8; col++) {
+                const piece = this.board[row][col];
+                if (piece && piece.type === this.pieceTypes.KING && piece.color === color) {
+                    return { row, col };
+                }
+            }
+        }
+        return null;
+    }
+    
+    /**
+     * Verifica se uma casa está sob ataque
+     */
+    isSquareAttacked(row, col, defenderColor) {
+        const attackerColor = defenderColor === 'white' ? 'black' : 'white';
+        
+        // Verifica ataques de peões
+        const pawnDirection = attackerColor === 'white' ? -1 : 1;
+        const pawnAttacks = [[pawnDirection, -1], [pawnDirection, 1]];
+        
+        for (const [dr, dc] of pawnAttacks) {
+            const attackRow = row - dr; // Inverte a direção
+            const attackCol = col - dc;
+            
+            if (this.isInBoard(attackRow, attackCol)) {
+                const piece = this.board[attackRow][attackCol];
+                if (piece && 
+                    piece.color === attackerColor && 
+                    piece.type === this.pieceTypes.PAWN) {
+                    return true;
+                }
+            }
+        }
+        
+        // Verifica ataques de cavalos
+        for (const [dr, dc] of this.moveDirections.knight) {
+            const attackRow = row + dr;
+            const attackCol = col + dc;
+            
+            if (this.isInBoard(attackRow, attackCol)) {
+                const piece = this.board[attackRow][attackCol];
+                if (piece && 
+                    piece.color === attackerColor && 
+                    piece.type === this.pieceTypes.KNIGHT) {
+                    return true;
+                }
+            }
+        }
+        
+        // Verifica ataques de bispos, torres e rainhas (peças deslizantes)
+        const slidingDirections = [
+            ...this.moveDirections.bishop,
+            ...this.moveDirections.rook,
+            ...this.moveDirections.queen
+        ];
+        
+        for (const [dr, dc] of slidingDirections) {
+            let currentRow = row + dr;
+            let currentCol = col + dc;
+            
+            while (this.isInBoard(currentRow, currentCol)) {
+                const piece = this.board[currentRow][currentCol];
+                
+                if (piece) {
+                    if (piece.color === attackerColor) {
+                        // Verifica se a peça pode atacar nesta direção
+                        if ((dr !== 0 && dc !== 0 && (piece.type === this.pieceTypes.BISHOP || piece.type === this.pieceTypes.QUEEN)) ||
+                            ((dr === 0 || dc === 0) && (piece.type === this.pieceTypes.ROOK || piece.type === this.pieceTypes.QUEEN))) {
+                            return true;
+                        }
+                    }
+                    break; // Peça bloqueando a linha de visão
+                }
+                
+                currentRow += dr;
+                currentCol += dc;
+            }
+        }
+        
+        // Verifica ataques do rei (para evitar movimento para casa atacada)
+        for (const [dr, dc] of this.moveDirections.king) {
+            const attackRow = row + dr;
+            const attackCol = col + dc;
+            
+            if (this.isInBoard(attackRow, attackCol)) {
+                const piece = this.board[attackRow][attackCol];
+                if (piece && 
+                    piece.color === attackerColor && 
+                    piece.type === this.pieceTypes.KING) {
+                    return true;
+                }
+            }
+        }
+        
+        return false;
+    }
+    
+    /**
+     * Determina o tipo de movimento
+     */
+    getMoveType(piece, fromRow, fromCol, toRow, toCol) {
+        if (piece.type === this.pieceTypes.PAWN) {
+            // Promoção
+            if ((piece.color === 'white' && toRow === 0) || 
+                (piece.color === 'black' && toRow === 7)) {
+                return 'promotion';
+            }
+            
+            // En passant
+            if (this.gameState.enPassantTarget && 
+                toRow === this.gameState.enPassantTarget.row && 
+                toCol === this.gameState.enPassantTarget.col) {
+                return 'enPassant';
+            }
+            
+            // Captura normal
+            if (fromCol !== toCol && this.board[toRow][toCol]) {
+                return 'capture';
+            }
+            
+            // Movimento duplo
+            if (Math.abs(toRow - fromRow) === 2) {
+                return 'pawnDouble';
+            }
+        }
+        
+        // Roque
+        if (piece.type === this.pieceTypes.KING && Math.abs(toCol - fromCol) === 2) {
+            return 'castling';
+        }
+        
+        // Captura normal
+        if (this.board[toRow][toCol]) {
+            return 'capture';
+        }
+        
+        return 'normal';
+    }
+    
+    /**
+     * Executa um movimento
+     */
+    makeMove(from, to, promotionPiece = this.pieceTypes.QUEEN) {
+        if (!this.isInBoard(from.row, from.col) || !this.isInBoard(to.row, to.col)) {
+            return { success: false, error: 'Posição inválida' };
+        }
+        
+        const piece = this.board[from.row][from.col];
+        if (!piece) {
+            return { success: false, error: 'Nenhuma peça na posição de origem' };
+        }
+        
+        if (piece.color !== this.gameState.turn) {
+            return { success: false, error: 'Não é a vez deste jogador' };
+        }
+        
+        // Verifica se o movimento é legal
+        const legalMoves = this.calculateAllLegalMoves();
+        const isLegal = legalMoves.some(move => 
+            move.from.row === from.row && move.from.col === from.col &&
+            move.to.row === to.row && move.to.col === to.col
+        );
+        
+        if (!isLegal) {
+            return { success: false, error: 'Movimento ilegal' };
+        }
+        
+        // Cria registro do movimento
+        const moveRecord = {
+            from: { ...from },
+            to: { ...to },
+            piece: { ...piece },
+            capturedPiece: this.board[to.row][to.col],
+            moveType: this.getMoveType(piece, from.row, from.col, to.row, to.col),
+            beforeState: JSON.parse(JSON.stringify(this.gameState)),
+            timestamp: Date.now()
+        };
+        
+        // Executa o movimento
+        this.makeMoveOnBoard(from, to, false, promotionPiece);
+        
+        // Atualiza estado do jogo
+        this.updateGameState(moveRecord);
+        
+        // Adiciona ao histórico
+        this.gameState.moveHistory.push(moveRecord);
+        
+        return { 
+            success: true, 
+            moveRecord,
+            check: this.gameState.check,
+            checkmate: this.gameState.checkmate,
+            stalemate: this.gameState.stalemate,
+            draw: this.gameState.draw
+        };
+    }
+    
+    /**
+     * Executa movimento no tabuleiro
+     */
+    makeMoveOnBoard(from, to, isSimulation = false, promotionPiece = this.pieceTypes.QUEEN) {
+        const piece = this.board[from.row][from.col];
+        const moveType = this.getMoveType(piece, from.row, from.col, to.row, to.col);
+        
+        // Move a peça
+        this.board[to.row][to.col] = piece;
+        this.board[from.row][from.col] = null;
+        
+        // Marca que a peça se moveu
+        if (!isSimulation) {
+            piece.hasMoved = true;
+        }
+        
+        // Trata casos especiais
+        switch (moveType) {
+            case 'enPassant':
+                // Remove o peão capturado en passant
+                const capturedPawnRow = from.row;
+                const capturedPawnCol = to.col;
+                if (!isSimulation) {
+                    this.gameState.capturedPieces[piece.color === 'white' ? 'white' : 'black']
+                        .push(this.board[capturedPawnRow][capturedPawnCol]);
+                }
+                this.board[capturedPawnRow][capturedPawnCol] = null;
+                break;
+                
+            case 'castling':
+                // Move a torre
+                const rookFromCol = to.col > from.col ? 7 : 0;
+                const rookToCol = to.col > from.col ? 5 : 3;
+                const rook = this.board[from.row][rookFromCol];
+                this.board[from.row][rookToCol] = rook;
+                this.board[from.row][rookFromCol] = null;
+                if (rook && !isSimulation) {
+                    rook.hasMoved = true;
+                }
+                break;
+                
+            case 'promotion':
+                // Promove o peão
+                if (!isSimulation) {
+                    piece.type = promotionPiece;
+                }
+                break;
+                
+            case 'capture':
+                // Registra peça capturada
+                if (!isSimulation && this.board[to.row][to.col]) {
+                    this.gameState.capturedPieces[piece.color === 'white' ? 'white' : 'black']
+                        .push(this.board[to.row][to.col]);
+                }
+                break;
+        }
+    }
+    
+    /**
+     * Atualiza estado do jogo após movimento
+     */
+    updateGameState(moveRecord) {
+        const { piece, to, moveType } = moveRecord;
+        
+        // Atualiza turno
+        this.gameState.turn = this.gameState.turn === 'white' ? 'black' : 'white';
+        
+        // Atualiza relógio de meio movimento (para regra dos 50 movimentos)
+        if (moveType === 'capture' || piece.type === this.pieceTypes.PAWN) {
+            this.gameState.halfMoveClock = 0;
+        } else {
+            this.gameState.halfMoveClock++;
+        }
+        
+        // Atualiza número de movimento completo após jogada das pretas
+        if (this.gameState.turn === 'white') {
+            this.gameState.fullMoveNumber++;
+        }
+        
+        // Atualiza alvo en passant
+        if (moveType === 'pawnDouble') {
+            const direction = piece.color === 'white' ? -1 : 1;
+            this.gameState.enPassantTarget = {
+                row: to.row + direction,
+                col: to.col
+            };
+        } else {
+            this.gameState.enPassantTarget = null;
+        }
+        
+        // Atualiza direitos de roque
+        this.updateCastlingRights(piece, moveRecord.from);
+        
+        // Verifica xeque
+        const opponentColor = piece.color === 'white' ? 'black' : 'white';
+        this.gameState.check = this.isKingInCheck(opponentColor);
+        
+        // Verifica fim de jogo
+        this.checkGameOver();
+        
+        // Verifica repetição de posição
+        this.checkRepetition();
+    }
+    
+    /**
+     * Atualiza direitos de roque
+     */
+    updateCastlingRights(piece, from) {
+        const color = piece.color;
+        
+        if (piece.type === this.pieceTypes.KING) {
+            this.gameState.castlingRights[color].kingSide = false;
+            this.gameState.castlingRights[color].queenSide = false;
+        } else if (piece.type === this.pieceTypes.ROOK) {
+            if (from.col === 0) { // Torre da rainha
+                this.gameState.castlingRights[color].queenSide = false;
+            } else if (from.col === 7) { // Torre do rei
+                this.gameState.castlingRights[color].kingSide = false;
+            }
+        }
+    }
+    
+    /**
+     * Verifica condições de fim de jogo
+     */
+    checkGameOver() {
+        const currentColor = this.gameState.turn;
+        const legalMoves = this.calculateAllLegalMoves();
+        
+        // Xeque-mate
+        if (this.gameState.check && legalMoves.length === 0) {
+            this.gameState.checkmate = true;
+            this.gameState.gameOver = true;
+            return;
+        }
+        
+        // Afogamento (stalemate)
+        if (!this.gameState.check && legalMoves.length === 0) {
+            this.gameState.stalemate = true;
+            this.gameState.gameOver = true;
+            this.gameState.draw = true;
+            return;
+        }
+        
+        // Regra dos 50 movimentos
+        if (this.settings.fiftyMoveRuleEnabled && this.gameState.halfMoveClock >= 100) {
+            this.gameState.draw = true;
+            this.gameState.gameOver = true;
+            return;
+        }
+        
+        // Material insuficiente
+        if (this.hasInsufficientMaterial()) {
+            this.gameState.draw = true;
+            this.gameState.gameOver = true;
+            return;
+        }
+    }
+    
+    /**
+     * Verifica repetição de posição
+     */
+    checkRepetition() {
+        if (!this.settings.threefoldRepetition) return;
+        
+        const boardHash = this.getBoardHash();
+        this.gameState.repetitionCount[boardHash] = 
+            (this.gameState.repetitionCount[boardHash] || 0) + 1;
+        
+        if (this.gameState.repetitionCount[boardHash] >= 3) {
+            this.gameState.draw = true;
+            this.gameState.gameOver = true;
+        }
+    }
+    
+    /**
+     * Gera hash do tabuleiro atual
+     */
+    getBoardHash() {
+        let hash = '';
+        for (let row = 0; row < 8; row++) {
+            for (let col = 0; col < 8; col++) {
+                const piece = this.board[row][col];
+                if (piece) {
+                    hash += `${piece.color[0]}${piece.type[0]}${row}${col}`;
+                } else {
+                    hash += '--';
+                }
+            }
+        }
+        hash += this.gameState.turn[0];
+        hash += this.gameState.castlingRights.white.kingSide ? '1' : '0';
+        hash += this.gameState.castlingRights.white.queenSide ? '1' : '0';
+        hash += this.gameState.castlingRights.black.kingSide ? '1' : '0';
+        hash += this.gameState.castlingRights.black.queenSide ? '1' : '0';
+        hash += this.gameState.enPassantTarget ? '1' : '0';
+        
+        return hash;
+    }
+    
+    /**
+     * Verifica se há material insuficiente para xeque-mate
+     */
+    hasInsufficientMaterial() {
+        let pieceCount = 0;
+        let bishops = [];
+        let knights = 0;
+        
+        for (let row = 0; row < 8; row++) {
+            for (let col = 0; col < 8; col++) {
+                const piece = this.board[row][col];
+                if (piece) {
+                    pieceCount++;
+                    
+                    if (piece.type === this.pieceTypes.QUEEN || 
+                        piece.type === this.pieceTypes.ROOK || 
+                        piece.type === this.pieceTypes.PAWN) {
+                        return false; // Peças que podem dar xeque-mate
+                    }
+                    
+                    if (piece.type === this.pieceTypes.BISHOP) {
+                        bishops.push((row + col) % 2); // 0 para casas claras, 1 para escuras
+                    }
+                    
+                    if (piece.type === this.pieceTypes.KNIGHT) {
+                        knights++;
+                    }
+                }
+            }
+        }
+        
+        // Casos de material insuficiente:
+        // 1. Apenas reis
+        if (pieceCount === 2) return true;
+        
+        // 2. Rei + bispo vs Rei
+        // 3. Rei + cavalo vs Rei
+        if (pieceCount === 3 && (bishops.length === 1 || knights === 1)) return true;
+        
+        // 4. Rei + bispo vs Rei + bispo (mesma cor)
+        if (pieceCount === 4 && bishops.length === 2) {
+            return bishops[0] === bishops[1];
+        }
+        
+        return false;
+    }
+    
+    /**
+     * Clona o tabuleiro atual
+     */
+    cloneBoard() {
+        return this.board.map(row => 
+            row.map(piece => piece ? { ...piece } : null)
+        );
+    }
+    
+    /**
+     * Desfaz o último movimento
+     */
+    undoMove() {
+        if (this.gameState.moveHistory.length === 0) {
+            return { success: false, error: 'Nenhum movimento para desfazer' };
+        }
+        
+        const lastMove = this.gameState.moveHistory.pop();
+        
+        // Restaura estado anterior
+        this.gameState = lastMove.beforeState;
+        
+        // Restaura o tabuleiro
+        this.board = this.cloneBoard(); // Clona para evitar referências
+        
+        // Move a peça de volta
+        const piece = this.board[lastMove.to.row][lastMove.to.col];
+        this.board[lastMove.from.row][lastMove.from.col] = piece;
+        this.board[lastMove.to.row][lastMove.to.col] = lastMove.capturedPiece;
+        
+        // Restaura casos especiais
+        if (lastMove.moveType === 'enPassant') {
+            const capturedPawnRow = lastMove.from.row;
+            const capturedPawnCol = lastMove.to.col;
+            const pawnColor = piece.color === 'white' ? 'black' : 'white';
+            this.board[capturedPawnRow][capturedPawnCol] = {
+                type: this.pieceTypes.PAWN,
+                color: pawnColor,
+                hasMoved: true
+            };
+            
+            // Remove da lista de capturados
+            const capturedArray = this.gameState.capturedPieces[piece.color === 'white' ? 'white' : 'black'];
+            capturedArray.pop();
+        }
+        
+        if (lastMove.moveType === 'castling') {
+            const rookFromCol = lastMove.to.col > lastMove.from.col ? 5 : 3;
+            const rookToCol = lastMove.to.col > lastMove.from.col ? 7 : 0;
+            const rook = this.board[lastMove.from.row][rookFromCol];
+            this.board[lastMove.from.row][rookToCol] = rook;
+            this.board[lastMove.from.row][rookFromCol] = null;
+            if (rook) {
+                rook.hasMoved = false;
+            }
+        }
+        
+        if (lastMove.moveType === 'promotion') {
+            piece.type = this.pieceTypes.PAWN;
+        }
+        
+        return { success: true, move: lastMove };
+    }
+    
+    /**
+     * Obtém notação algébrica do movimento
+     */
+    getAlgebraicNotation(move) {
+        const { from, to, piece, moveType, capturedPiece } = move;
+        const fileFrom = String.fromCharCode(97 + from.col);
+        const rankFrom = 8 - from.row;
+        const fileTo = String.fromCharCode(97 + to.col);
+        const rankTo = 8 - to.row;
+        
+        let notation = '';
+        
+        // Peças (exceto peão)
+        if (piece.type !== this.pieceTypes.PAWN) {
+            const pieceSymbol = piece.type === this.pieceTypes.KNIGHT ? 'N' :
+                              piece.type === this.pieceTypes.BISHOP ? 'B' :
+                              piece.type === this.pieceTypes.ROOK ? 'R' :
+                              piece.type === this.pieceTypes.QUEEN ? 'Q' :
+                              piece.type === this.pieceTypes.KING ? 'K' : '';
+            notation += pieceSymbol;
+        }
+        
+        // Captura
+        if (capturedPiece || moveType === 'enPassant') {
+            if (piece.type === this.pieceTypes.PAWN) {
+                notation += fileFrom;
+            }
+            notation += 'x';
+        }
+        
+        // Casa de destino
+        notation += fileTo + rankTo;
+        
+        // Promoção
+        if (moveType === 'promotion') {
+            const promoPiece = this.board[to.row][to.col];
+            const promoSymbol = promoPiece.type === this.pieceTypes.QUEEN ? 'Q' :
+                               promoPiece.type === this.pieceTypes.ROOK ? 'R' :
+                               promoPiece.type === this.pieceTypes.BISHOP ? 'B' :
+                               promoPiece.type === this.pieceTypes.KNIGHT ? 'N' : '';
+            notation += '=' + promoSymbol;
+        }
+        
+        // Roque
+        if (moveType === 'castling') {
+            notation = to.col > from.col ? 'O-O' : 'O-O-O';
+        }
+        
+        // Xeque e xeque-mate
+        const opponentColor = piece.color === 'white' ? 'black' : 'white';
+        const inCheck = this.isKingInCheck(opponentColor);
+        const legalMoves = this.calculateAllLegalMoves();
+        
+        if (inCheck) {
+            if (legalMoves.length === 0) {
+                notation += '#';
+            } else {
+                notation += '+';
+            }
+        }
+        
+        return notation;
+    }
+    
+    /**
+     * Exporta posição atual em FEN (Forsyth-Edwards Notation)
+     */
+    exportFEN() {
+        let fen = '';
+        
+        // Posição das peças
+        for (let row = 0; row < 8; row++) {
+            let emptyCount = 0;
+            
+            for (let col = 0; col < 8; col++) {
+                const piece = this.board[row][col];
+                
+                if (piece === null) {
+                    emptyCount++;
+                } else {
+                    if (emptyCount > 0) {
+                        fen += emptyCount;
+                        emptyCount = 0;
+                    }
+                    
+                    const symbol = piece.type === this.pieceTypes.PAWN ? 'P' :
+                                  piece.type === this.pieceTypes.KNIGHT ? 'N' :
+                                  piece.type === this.pieceTypes.BISHOP ? 'B' :
+                                  piece.type === this.pieceTypes.ROOK ? 'R' :
+                                  piece.type === this.pieceTypes.QUEEN ? 'Q' :
+                                  piece.type === this.pieceTypes.KING ? 'K' : '';
+                    
+                    fen += piece.color === 'white' ? symbol : symbol.toLowerCase();
+                }
+            }
+            
+            if (emptyCount > 0) {
+                fen += emptyCount;
+            }
+            
+            if (row < 7) {
+                fen += '/';
+            }
+        }
+        
+        // Turno
+        fen += ' ' + (this.gameState.turn === 'white' ? 'w' : 'b');
+        
+        // Direitos de roque
+        let castling = '';
+        if (this.gameState.castlingRights.white.kingSide) castling += 'K';
+        if (this.gameState.castlingRights.white.queenSide) castling += 'Q';
+        if (this.gameState.castlingRights.black.kingSide) castling += 'k';
+        if (this.gameState.castlingRights.black.queenSide) castling += 'q';
+        fen += ' ' + (castling || '-');
+        
+        // Alvo en passant
+        const ep = this.gameState.enPassantTarget;
+        fen += ' ' + (ep ? String.fromCharCode(97 + ep.col) + (8 - ep.row) : '-');
+        
+        // Relógio de meio movimento
+        fen += ' ' + this.gameState.halfMoveClock;
+        
+        // Número do movimento completo
+        fen += ' ' + this.gameState.fullMoveNumber;
+        
+        return fen;
+    }
+    
+    /**
+     * Carrega posição a partir de FEN
+     */
+    loadFEN(fen) {
+        try {
+            const parts = fen.trim().split(/\s+/);
+            if (parts.length < 4) throw new Error('FEN inválido');
+            
+            // Limpa tabuleiro
+            this.board = Array(8).fill().map(() => Array(8).fill(null));
+            
+            // Carrega posição das peças
+            const rows = parts[0].split('/');
+            for (let row = 0; row < 8; row++) {
+                let col = 0;
+                for (const char of rows[row]) {
+                    if (/[1-8]/.test(char)) {
+                        col += parseInt(char);
+                    } else {
+                        const color = /[A-Z]/.test(char) ? 'white' : 'black';
+                        const type = this.getPieceTypeFromSymbol(char.toUpperCase());
+                        this.board[row][col] = {
+                            type,
+                            color,
+                            hasMoved: true // Assume que já moveu ao carregar FEN
+                        };
+                        col++;
+                    }
+                }
+            }
+            
+            // Turno
+            this.gameState.turn = parts[1] === 'w' ? 'white' : 'black';
+            
+            // Direitos de roque
+            this.gameState.castlingRights = {
+                white: { kingSide: false, queenSide: false },
+                black: { kingSide: false, queenSide: false }
+            };
+            
+            if (parts[2] !== '-') {
+                for (const char of parts[2]) {
+                    switch (char) {
+                        case 'K': this.gameState.castlingRights.white.kingSide = true; break;
+                        case 'Q': this.gameState.castlingRights.white.queenSide = true; break;
+                        case 'k': this.gameState.castlingRights.black.kingSide = true; break;
+                        case 'q': this.gameState.castlingRights.black.queenSide = true; break;
+                    }
+                }
+            }
+            
+            // Alvo en passant
+            this.gameState.enPassantTarget = parts[3] === '-' ? null : {
+                row: 8 - parseInt(parts[3][1]),
+                col: parts[3].charCodeAt(0) - 97
+            };
+            
+            // Relógio de meio movimento
+            this.gameState.halfMoveClock = parseInt(parts[4]) || 0;
+            
+            // Número do movimento completo
+            this.gameState.fullMoveNumber = parseInt(parts[5]) || 1;
+            
+            // Limpa histórico
+            this.gameState.moveHistory = [];
+            this.gameState.capturedPieces = { white: [], black: [] };
+            this.gameState.repetitionCount = {};
+            
+            // Recalcula estado
+            this.gameState.check = this.isKingInCheck(this.gameState.turn === 'white' ? 'black' : 'white');
+            this.checkGameOver();
+            
+            return { success: true };
+        } catch (error) {
+            console.error('Erro ao carregar FEN:', error);
+            return { success: false, error: error.message };
+        }
+    }
+    
+    /**
+     * Obtém tipo de peça a partir do símbolo FEN
+     */
+    getPieceTypeFromSymbol(symbol) {
+        switch (symbol) {
+            case 'P': return this.pieceTypes.PAWN;
+            case 'N': return this.pieceTypes.KNIGHT;
+            case 'B': return this.pieceTypes.BISHOP;
+            case 'R': return this.pieceTypes.ROOK;
+            case 'Q': return this.pieceTypes.QUEEN;
+            case 'K': return this.pieceTypes.KING;
+            default: return this.pieceTypes.PAWN;
+        }
+    }
+    
+    /**
+     * Atualiza configurações
+     */
+    updateSettings(settings) {
+        this.settings = { ...this.settings, ...settings };
+    }
+    
+    /**
+     * Obtém estatísticas do jogo
+     */
+    getGameStats() {
+        let whitePieces = 0;
+        let blackPieces = 0;
+        let whiteValue = 0;
+        let blackValue = 0;
+        
+        const pieceValues = {
+            [this.pieceTypes.PAWN]: 1,
+            [this.pieceTypes.KNIGHT]: 3,
+            [this.pieceTypes.BISHOP]: 3,
+            [this.pieceTypes.ROOK]: 5,
+            [this.pieceTypes.QUEEN]: 9,
+            [this.pieceTypes.KING]: 0
+        };
+        
+        for (let row = 0; row < 8; row++) {
+            for (let col = 0; col < 8; col++) {
+                const piece = this.board[row][col];
+                if (piece) {
+                    if (piece.color === 'white') {
+                        whitePieces++;
+                        whiteValue += pieceValues[piece.type];
+                    } else {
+                        blackPieces++;
+                        blackValue += pieceValues[piece.type];
+                    }
+                }
+            }
+        }
+        
+        return {
+            white: { pieces: whitePieces, value: whiteValue },
+            black: { pieces: blackPieces, value: blackValue },
+            totalPieces: whitePieces + blackPieces,
+            moveNumber: this.gameState.fullMoveNumber,
+            halfMoveClock: this.gameState.halfMoveClock,
+            inCheck: this.gameState.check,
+            gameOver: this.gameState.gameOver,
+            result: this.getGameResult()
+        };
+    }
+    
+    /**
+     * Obtém resultado do jogo
+     */
+    getGameResult() {
+        if (!this.gameState.gameOver) return null;
+        
+        if (this.gameState.checkmate) {
+            return this.gameState.turn === 'white' ? '0-1' : '1-0';
+        }
+        
+        if (this.gameState.draw || this.gameState.stalemate) {
+            return '1/2-1/2';
+        }
+        
+        return null;
+    }
+    
+    /**
+     * Obtém peças capturadas
+     */
+    getCapturedPieces() {
+        return this.gameState.capturedPieces;
+    }
+    
+    /**
+     * Obtém histórico de movimentos
+     */
+    getMoveHistory() {
+        return this.gameState.moveHistory.map((move, index) => ({
+            number: Math.floor(index / 2) + 1,
+            white: index % 2 === 0 ? this.getAlgebraicNotation(move) : null,
+            black: index % 2 === 1 ? this.getAlgebraicNotation(move) : null,
+            move: move
+        }));
+    }
+    
+    /**
+     * Reinicia o jogo
+     */
+    reset() {
+        this.init();
+        return { success: true };
+    }
+}
+
+// Exporta a classe para uso global
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = ChessRules;
+}
+              /**
+ * SISTEMA DE IA PARA XADREZ
+ * Implementa 5 níveis de dificuldade com Stockfish.js
+ */
+
+class ChessAI {
+    constructor() {
+        this.levels = {
+            'easy': { depth: 1, skill: 0, time: 1000, name: 'Fácil' },
+            'medium': { depth: 3, skill: 10, time: 2000, name: 'Média' },
+            'hard': { depth: 5, skill: 15, time: 3000, name: 'Difícil' },
+            'expert': { depth: 10, skill: 20, time: 5000, name: 'Avançada' },
+            'master': { depth: 15, skill: 20, time: 8000, name: 'Super Avançada' }
+        };
+        
+        this.currentLevel = 'medium';
+        this.stockfish = null;
+        this.isInitialized = false;
+        this.isThinking = false;
+        this.moveCallback = null;
+        this.analysisCallback = null;
+        this.evaluation = null;
+        this.bestLine = [];
+        this.pondering = false;
+        
+        // Cache para posições já avaliadas
+        this.positionCache = new Map();
+        this.cacheHits = 0;
+        this.cacheMisses = 0;
+        
+        // Métricas de desempenho
+        this.metrics = {
+            totalMoves: 0,
+            averageTime: 0,
+            totalTime: 0,
+            strongestMoveRate: 0,
+            mistakes: 0
+        };
+        
+        this.init();
+    }
+    
+    /**
+     * Inicializa o motor de IA
+     */
+    async init() {
+        try {
+            console.log('Inicializando ChessAI...');
+            
+            // Tenta carregar Stockfish.js
+            if (typeof Stockfish === 'undefined') {
+                console.warn('Stockfish não encontrado, carregando via CDN...');
+                await this.loadStockfishFromCDN();
+            }
+            
+            this.stockfish = typeof Stockfish === 'function' ? Stockfish() : new Worker('stockfish.js');
+            
+            // Configura handlers de mensagens
+            this.stockfish.onmessage = this.handleStockfishMessage.bind(this);
+            
+            // Configura parâmetros iniciais
+            this.sendCommand('uci');
+            this.sendCommand('setoption name Skill Level value 20');
+            this.sendCommand('setoption name Contempt value 24');
+            this.sendCommand('setoption name Threads value 2');
+            this.sendCommand('setoption name Hash value 128');
+            this.sendCommand('setoption name Ponder value false');
+            
+            this.isInitialized = true;
+            console.log('ChessAI inicializado com sucesso');
+            
+        } catch (error) {
+            console.error('Erro ao inicializar ChessAI:', error);
+            this.isInitialized = false;
+            this.fallbackToSimpleAI();
+        }
+    }
+    
+    /**
+     * Carrega Stockfish via CDN
+     */
+    async loadStockfishFromCDN() {
+        return new Promise((resolve, reject) => {
+            if (typeof Stockfish !== 'undefined') {
+                resolve();
+                return;
+            }
+            
+            const script = document.createElement('script');
+            script.src = 'https://cdnjs.cloudflare.com/ajax/libs/stockfish.js/10.0.2/stockfish.js';
+            script.integrity = 'sha256-tpPpL0QoQlVl8+dd8IJrJx8c5M5khVE1Dx8p5GF8VTs=';
+            script.crossOrigin = 'anonymous';
+            
+            script.onload = () => {
+                console.log('Stockfish carregado via CDN');
+                resolve();
+            };
+            
+            script.onerror = (error) => {
+                console.error('Erro ao carregar Stockfish:', error);
+                reject(error);
+            };
+            
+            document.head.appendChild(script);
+        });
+    }
+    
+    /**
+     * Fallback para IA simples se Stockfish falhar
+     */
+    fallbackToSimpleAI() {
+        console.log('Usando IA simples como fallback');
+        this.stockfish = {
+            postMessage: () => {},
+            onmessage: null,
+            terminate: () => {}
+        };
+        
+        this.isInitialized = true;
+    }
+    
+    /**
+     * Manipula mensagens do Stockfish
+     */
+    handleStockfishMessage(event) {
+        const message = event.data || event;
+        
+        if (message.startsWith('bestmove')) {
+            this.handleBestMove(message);
+        } else if (message.startsWith('info') && message.includes('score cp')) {
+            this.handleEvaluation(message);
+        } else if (message.startsWith('info') && message.includes('pv')) {
+            this.handlePrincipalVariation(message);
+        }
+    }
+    
+    /**
+     * Processa o melhor movimento encontrado
+     */
+    handleBestMove(message) {
+        if (!this.isThinking) return;
+        
+        this.isThinking = false;
+        const parts = message.split(' ');
+        const bestMove = parts[1];
+        
+        if (bestMove && bestMove !== '(none)') {
+            console.log(`IA escolheu: ${bestMove}`);
+            
+            // Converte notação UCI para coordenadas do tabuleiro
+            const move = this.uciToMove(bestMove);
+            
+            // Atualiza métricas
+            this.metrics.totalMoves++;
+            
+            // Chama callback com o movimento
+            if (this.moveCallback && typeof this.moveCallback === 'function') {
+                this.moveCallback(move);
+            }
+            
+            // Limpa callbacks
+            this.moveCallback = null;
+            this.analysisCallback = null;
+        }
+    }
+    
+    /**
+     * Processa avaliação da posição
+     */
+    handleEvaluation(message) {
+        // Extrai avaliação (centipawns)
+        const cpMatch = message.match(/score cp (-?\d+)/);
+        const mateMatch = message.match(/score mate (-?\d+)/);
+        
+        if (cpMatch) {
+            this.evaluation = parseInt(cpMatch[1]) / 100; // Converte para peões
+        } else if (mateMatch) {
+            const mateIn = parseInt(mateMatch[1]);
+            this.evaluation = mateIn > 0 ? `Mate in ${mateIn}` : `Mated in ${-mateIn}`;
+        }
+        
+        // Extrai profundidade
+        const depthMatch = message.match(/depth (\d+)/);
+        if (depthMatch) {
+            const depth = parseInt(depthMatch[1]);
+            
+            // Notifica análise se houver callback
+            if (this.analysisCallback && typeof this.analysisCallback === 'function') {
+                this.analysisCallback({
+                    evaluation: this.evaluation,
+                    depth: depth,
+                    message: message
+                });
+            }
+        }
+    }
+    
+    /**
+     * Processa variação principal
+     */
+    handlePrincipalVariation(message) {
+        const pvMatch = message.match(/pv ([a-h1-8\s]+)/);
+        if (pvMatch) {
+            const moves = pvMatch[1].split(' ');
+            this.bestLine = moves.slice(0, 5); // Mantém apenas os primeiros 5 movimentos
+        }
+    }
+    
+    /**
+     * Converte notação UCI para movimento do tabuleiro
+     */
+    uciToMove(uci) {
+        if (uci.length < 4) return null;
+        
+        const fromCol = uci.charCodeAt(0) - 97;
+        const fromRow = 8 - parseInt(uci[1]);
+        const toCol = uci.charCodeAt(2) - 97;
+        const toRow = 8 - parseInt(uci[3]);
+        const promotion = uci.length > 4 ? uci[4] : null;
+        
+        return {
+            from: { row: fromRow, col: fromCol },
+            to: { row: toRow, col: toCol },
+            promotion: promotion
+        };
+    }
+    
+    /**
+     * Converte movimento para notação UCI
+     */
+    moveToUci(move) {
+        const fromFile = String.fromCharCode(97 + move.from.col);
+        const fromRank = 8 - move.from.row;
+        const toFile = String.fromCharCode(97 + move.to.col);
+        const toRank = 8 - move.to.row;
+        
+        let uci = `${fromFile}${fromRank}${toFile}${toRank}`;
+        
+        if (move.promotion) {
+            uci += move.promotion.toLowerCase();
+        }
+        
+        return uci;
+    }
+    
+    /**
+     * Envia comando para o Stockfish
+     */
+    sendCommand(command) {
+        if (this.stockfish && this.stockfish.postMessage) {
+            this.stockfish.postMessage(command);
+        }
+    }
+    
+    /**
+     * Define o nível de dificuldade
+     */
+    setLevel(level) {
+        if (this.levels[level]) {
+            this.currentLevel = level;
+            const config = this.levels[level];
+            
+            // Configura Stockfish para o nível
+            this.sendCommand(`setoption name Skill Level value ${config.skill}`);
+            
+            console.log(`Nível de IA alterado para: ${config.name}`);
+            return true;
+        }
+        
+        console.warn(`Nível ${level} não encontrado, usando médio como padrão`);
+        this.currentLevel = 'medium';
+        return false;
+    }
+    
+    /**
+     * Calcula o melhor movimento para uma posição
+     */
+    async getBestMove(fen, callback, analysisCallback = null) {
+        if (!this.isInitialized) {
+            console.warn('IA não inicializada, usando movimento aleatório');
+            const randomMove = this.getRandomMove(fen);
+            if (callback) callback(randomMove);
+            return;
+        }
+        
+        if (this.isThinking) {
+            console.warn('IA já está pensando...');
+            return;
+        }
+        
+        this.isThinking = true;
+        this.moveCallback = callback;
+        this.analysisCallback = analysisCallback;
+        this.evaluation = null;
+        this.bestLine = [];
+        
+        const levelConfig = this.levels[this.currentLevel];
+        const startTime = Date.now();
+        
+        // Verifica cache primeiro
+        const cacheKey = `${fen}|${this.currentLevel}`;
+        if (this.positionCache.has(cacheKey)) {
+            this.cacheHits++;
+            const cached = this.positionCache.get(cacheKey);
+            
+            // Simula tempo de processamento
+            setTimeout(() => {
+                if (callback) callback(cached.move);
+                this.isThinking = false;
+            }, Math.min(levelConfig.time / 2, 500));
+            
+            console.log(`Movimento do cache (hits: ${this.cacheHits}, misses: ${this.cacheMisses})`);
+            return;
+        }
+        
+        this.cacheMisses++;
+        
+        // Configura a posição
+        this.sendCommand(`position fen ${fen}`);
+        
+        // Configura parâmetros de busca
+        let goCommand = `go depth ${levelConfig.depth}`;
+        
+        // Para níveis mais altos, usa tempo limite também
+        if (this.currentLevel === 'expert' || this.currentLevel === 'master') {
+            goCommand = `go movetime ${levelConfig.time}`;
+        }
+        
+        // Inicia a busca
+        this.sendCommand(goCommand);
+        
+        // Timeout de segurança
+        setTimeout(() => {
+            if (this.isThinking) {
+                console.warn(`Timeout na IA (nível: ${this.currentLevel})`);
+                this.stopThinking();
+                
+                // Fallback para movimento aleatório
+                const randomMove = this.getRandomMove(fen);
+                if (callback) callback(randomMove);
+            }
+        }, levelConfig.time + 2000);
+        
+        // Registra métricas de tempo
+        const thinkingTime = Date.now() - startTime;
+        this.metrics.totalTime += thinkingTime;
+        this.metrics.averageTime = this.metrics.totalTime / this.metrics.totalMoves;
+        
+        console.log(`IA pensando (nível: ${levelConfig.name}, tempo: ${thinkingTime}ms)`);
+    }
+    
+    /**
+     * Para o pensamento atual
+     */
+    stopThinking() {
+        if (this.isThinking) {
+            this.sendCommand('stop');
+            this.isThinking = false;
+            this.moveCallback = null;
+            this.analysisCallback = null;
+            console.log('Pensamento da IA interrompido');
+        }
+    }
+    
+    /**
+     * Obtém um movimento aleatório (fallback)
+     */
+    getRandomMove(fen) {
+        try {
+            // Cria um tabuleiro temporário para gerar movimentos legais
+            const tempChess = new ChessRules();
+            const result = tempChess.loadFEN(fen);
+            
+            if (!result.success) {
+                throw new Error('FEN inválido');
+            }
+            
+            const legalMoves = tempChess.calculateAllLegalMoves();
+            
+            if (legalMoves.length === 0) {
+                return null;
+            }
+            
+            // Escolhe movimento aleatório
+            const randomIndex = Math.floor(Math.random() * legalMoves.length);
+            const randomMove = legalMoves[randomIndex];
+            
+            // Para níveis fáceis, às vezes faz movimentos subótimos
+            if (this.currentLevel === 'easy' && Math.random() < 0.3) {
+                // Escolhe um movimento não ótimo
+                const suboptimalIndex = Math.min(randomIndex + 1, legalMoves.length - 1);
+                return legalMoves[suboptimalIndex];
+            }
+            
+            return randomMove;
+            
+        } catch (error) {
+            console.error('Erro ao gerar movimento aleatório:', error);
+            return null;
+        }
+    }
+    
+    /**
+     * Avalia uma posição sem fazer movimento
+     */
+    async evaluatePosition(fen, callback) {
+        if (!this.isInitialized) {
+            if (callback) callback({ evaluation: 0, bestMove: null });
+            return;
+        }
+        
+        this.sendCommand(`position fen ${fen}`);
+        this.sendCommand(`go depth 8`);
+        
+        // Configura handler temporário
+        const tempCallback = (message) => {
+            if (message && message.includes('bestmove')) {
+                const parts = message.split(' ');
+                const bestMove = parts[1];
+                
+                if (callback) {
+                    callback({
+                        evaluation: this.evaluation,
+                        bestMove: bestMove,
+                        bestLine: this.bestLine
+                    });
+                }
+            }
+        };
+        
+        this.stockfish.onmessage = tempCallback;
+        
+        // Timeout
+        setTimeout(() => {
+            this.stockfish.onmessage = this.handleStockfishMessage.bind(this);
+            if (callback) {
+                callback({
+                    evaluation: this.evaluation || 0,
+                    bestMove: null,
+                    bestLine: []
+                });
+            }
+        }, 2000);
+    }
+    
+    /**
+     * Analisa uma posição em profundidade
+     */
+    async analyzePosition(fen, depth = 15) {
+        return new Promise((resolve) => {
+            if (!this.isInitialized) {
+                resolve({ evaluation: 0, bestMove: null, pv: [] });
+                return;
+            }
+            
+            let analysisResult = {
+                evaluation: 0,
+                bestMove: null,
+                pv: [],
+                depth: depth
+            };
+            
+            const analysisCallback = (data) => {
+                if (data.evaluation) analysisResult.evaluation = data.evaluation;
+                if (data.depth) analysisResult.depth = data.depth;
+            };
+            
+            this.sendCommand(`position fen ${fen}`);
+            this.sendCommand(`go depth ${depth}`);
+            
+            const handler = (message) => {
+                if (message.startsWith('bestmove')) {
+                    const parts = message.split(' ');
+                    analysisResult.bestMove = parts[1];
+                    analysisResult.pv = this.bestLine;
+                    
+                    this.stockfish.onmessage = this.handleStockfishMessage.bind(this);
+                    resolve(analysisResult);
+                }
+            };
+            
+            this.stockfish.onmessage = handler;
+            
+            // Timeout
+            setTimeout(() => {
+                this.stockfish.onmessage = this.handleStockfishMessage.bind(this);
+                resolve(analysisResult);
+            }, 10000);
+        });
+    }
+    
+    /**
+     * Obtém uma dica para a posição atual
+     */
+    async getHint(fen, playerColor) {
+        return new Promise((resolve) => {
+            if (!this.isInitialized) {
+                resolve(null);
+                return;
+            }
+            
+            this.sendCommand(`position fen ${fen}`);
+            this.sendCommand(`go depth 10`);
+            
+            const handler = (message) => {
+                if (message.startsWith('bestmove')) {
+                    const parts = message.split(' ');
+                    const bestMoveUCI = parts[1];
+                    const bestMove = this.uciToMove(bestMoveUCI);
+                    
+                    // Verifica se o movimento é para a cor do jogador
+                    const position = this.parseFEN(fen);
+                    const currentTurn = position.turn;
+                    
+                    if (currentTurn === playerColor) {
+                        resolve(bestMove);
+                    } else {
+                        // Se não for a vez do jogador, sugere uma resposta para o oponente
+                        resolve(bestMove);
+                    }
+                    
+                    this.stockfish.onmessage = this.handleStockfishMessage.bind(this);
+                }
+            };
+            
+            this.stockfish.onmessage = handler;
+            
+            // Timeout
+            setTimeout(() => {
+                this.stockfish.onmessage = this.handleStockfishMessage.bind(this);
+                resolve(null);
+            }, 3000);
+        });
+    }
+    
+    /**
+     * Analisa um jogo completo
+     */
+    async analyzeGame(gameMoves, initialFen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1') {
+        const analysis = [];
+        let currentFen = initialFen;
+        
+        for (let i = 0; i < gameMoves.length; i++) {
+            const move = gameMoves[i];
+            
+            // Analisa a posição antes do movimento
+            const positionAnalysis = await this.analyzePosition(currentFen, 12);
+            
+            analysis.push({
+                moveNumber: Math.floor(i / 2) + 1,
+                move: move,
+                fen: currentFen,
+                evaluation: positionAnalysis.evaluation,
+                bestMove: positionAnalysis.bestMove,
+                isBest: this.moveToUci(move) === positionAnalysis.bestMove,
+                pv: positionAnalysis.pv
+            });
+            
+            // Atualiza FEN para próxima posição
+            const tempChess = new ChessRules();
+            tempChess.loadFEN(currentFen);
+            tempChess.makeMove(move.from, move.to);
+            currentFen = tempChess.exportFEN();
+        }
+        
+        return analysis;
+    }
+    
+    /**
+     * Obtém o nível atual
+     */
+    getCurrentLevel() {
+        return this.levels[this.currentLevel];
+    }
+    
+    /**
+     * Obtém todos os níveis disponíveis
+     */
+    getAllLevels() {
+        return this.levels;
+    }
+    
+    /**
+     * Atualiza configurações da IA
+     */
+    updateSettings(settings) {
+        if (settings.skillLevel !== undefined) {
+            this.sendCommand(`setoption name Skill Level value ${settings.skillLevel}`);
+        }
+        
+        if (settings.hashSize !== undefined) {
+            this.sendCommand(`setoption name Hash value ${settings.hashSize}`);
+        }
+        
+        if (settings.threads !== undefined) {
+            this.sendCommand(`setoption name Threads value ${settings.threads}`);
+        }
+        
+        if (settings.contempt !== undefined) {
+            this.sendCommand(`setoption name Contempt value ${settings.contempt}`);
+        }
+    }
+    
+    /**
+     * Limpa o cache de posições
+     */
+    clearCache() {
+        this.positionCache.clear();
+        this.cacheHits = 0;
+        this.cacheMisses = 0;
+        console.log('Cache da IA limpo');
+    }
+    
+    /**
+     * Obtém estatísticas da IA
+     */
+    getStats() {
+        return {
+            ...this.metrics,
+            cacheHits: this.cacheHits,
+            cacheMisses: this.cacheMisses,
+            cacheHitRate: this.cacheHits / (this.cacheHits + this.cacheMisses) || 0,
+            currentLevel: this.currentLevel,
+            isInitialized: this.isInitialized,
+            isThinking: this.isThinking
+        };
+    }
+    
+    /**
+     * Limpa recursos
+     */
+    cleanup() {
+        this.stopThinking();
+        
+        if (this.stockfish && this.stockfish.terminate) {
+            this.stockfish.terminate();
+        }
+        
+        this.isInitialized = false;
+        console.log('ChessAI limpo');
+    }
+    
+    /**
+     * Parses FEN para obter informações básicas
+     */
+    parseFEN(fen) {
+        const parts = fen.split(' ');
+        return {
+            position: parts[0],
+            turn: parts[1] === 'w' ? 'white' : 'black',
+            castling: parts[2],
+            enPassant: parts[3],
+            halfMove: parseInt(parts[4]),
+            fullMove: parseInt(parts[5])
+        };
+    }
+    
+    /**
+     * IA simples baseada em regras (sem Stockfish)
+     */
+    simpleAI(fen, difficulty = 'medium') {
+        try {
+            const chess = new ChessRules();
+            chess.loadFEN(fen);
+            
+            const legalMoves = chess.calculateAllLegalMoves();
+            if (legalMoves.length === 0) return null;
+            
+            // Avalia cada movimento
+            const evaluatedMoves = legalMoves.map(move => ({
+                move: move,
+                score: this.evaluateMove(move, chess, difficulty)
+            }));
+            
+            // Ordena por pontuação
+            evaluatedMoves.sort((a, b) => b.score - a.score);
+            
+            // Escolhe movimento baseado na dificuldade
+            let chosenIndex = 0;
+            
+            switch(difficulty) {
+                case 'easy':
+                    // 70% chance de escolher um movimento não ótimo
+                    if (Math.random() < 0.7) {
+                        chosenIndex = Math.min(evaluatedMoves.length - 1, 
+                            Math.floor(Math.random() * evaluatedMoves.length / 2) + 1);
+                    }
+                    break;
+                    
+                case 'medium':
+                    // 30% chance de erro
+                    if (Math.random() < 0.3) {
+                        chosenIndex = Math.min(evaluatedMoves.length - 1, 
+                            Math.floor(Math.random() * evaluatedMoves.length / 3) + 1);
+                    }
+                    break;
+                    
+                case 'hard':
+                    // 10% chance de erro
+                    if (Math.random() < 0.1) {
+                        chosenIndex = Math.min(evaluatedMoves.length - 1, 
+                            Math.floor(Math.random() * evaluatedMoves.length / 5) + 1);
+                    }
+                    break;
+                    
+                default:
+                    // Expert e Master sempre escolhem o melhor
+                    chosenIndex = 0;
+            }
+            
+            return evaluatedMoves[chosenIndex].move;
+            
+        } catch (error) {
+            console.error('Erro na IA simples:', error);
+            return null;
+        }
+    }
+    
+    /**
+     * Avalia um movimento para a IA simples
+     */
+    evaluateMove(move, chess, difficulty) {
+        let score = 0;
+        
+        // Valores das peças
+        const pieceValues = {
+            'pawn': 100,
+            'knight': 320,
+            'bishop': 330,
+            'rook': 500,
+            'queen': 900,
+            'king': 20000
+        };
+        
+        // Bonus de posição (tabelas simplificadas)
+        const positionBonus = {
+            'pawn': [
+                [0, 0, 0, 0, 0, 0, 0, 0],
+                [50, 50, 50, 50, 50, 50, 50, 50],
+                [10, 10, 20, 30, 30, 20, 10, 10],
+                [5, 5, 10, 25, 25, 10, 5, 5],
+                [0, 0, 0, 20, 20, 0, 0, 0],
+                [5, -5, -10, 0, 0, -10, -5, 5],
+                [5, 10, 10, -20, -20, 10, 10, 5],
+                [0, 0, 0, 0, 0, 0, 0, 0]
+            ],
+            'knight': [
+                [-50, -40, -30, -30, -30, -30, -40, -50],
+                [-40, -20, 0, 0, 0, 0, -20, -40],
+                [-30, 0, 10, 15, 15, 10, 0, -30],
+                [-30, 5, 15, 20, 20, 15, 5, -30],
+                [-30, 0, 15, 20, 20, 15, 0, -30],
+                [-30, 5, 10, 15, 15, 10, 5, -30],
+                [-40, -20, 0, 5, 5, 0, -20, -40],
+                [-50, -40, -30, -30, -30, -30, -40, -50]
+            ]
+        };
+        
+        // Valor material da captura
+        if (move.type === 'capture' || move.type === 'enPassant') {
+            const targetPiece = chess.board[move.to.row][move.to.col];
+            if (targetPiece) {
+                const attackerValue = pieceValues[move.piece.type];
+                const defenderValue = pieceValues[targetPiece.type];
+                
+                // Ganho de material (defensor - atacante, se positivo)
+                if (defenderValue > attackerValue) {
+                    score += defenderValue - attackerValue;
+                }
+                
+                // Bonus por capturar peça valiosa
+                score += defenderValue * 0.1;
+            }
+        }
+        
+        // Penalidade por colocar peça em casa atacada
+        if (chess.isSquareAttacked(move.to.row, move.to.col, move.piece.color)) {
+            score -= pieceValues[move.piece.type] * 0.05;
+        }
+        
+        // Bonus por desenvolvimento (primeiras jogadas)
+        if (chess.gameState.fullMoveNumber < 10 && !move.piece.hasMoved) {
+            score += 20;
+        }
+        
+        // Bonus por controle do centro
+        const isCenter = (move.to.row >= 3 && move.to.row <= 4) && 
+                        (move.to.col >= 3 && move.to.col <= 4);
+        if (isCenter) {
+            score += 15;
+        }
+        
+        // Bonus por xeque
+        const tempChess = new ChessRules();
+        tempChess.loadFEN(chess.exportFEN());
+        tempChess.makeMove(move.from, move.to);
+        if (tempChess.gameState.check) {
+            score += 50;
+        }
+        
+        // Bonus por ameaças múltiplas
+        const threats = this.countThreats(move, chess);
+        score += threats * 10;
+        
+        // Penalidade por bloquear peças próprias
+        const mobilityAfter = this.calculateMobility(move, chess);
+        score += mobilityAfter * 0.5;
+        
+        // Ajusta baseado na dificuldade
+        switch(difficulty) {
+            case 'easy':
+                score += (Math.random() - 0.5) * 200; // Mais aleatório
+                break;
+            case 'medium':
+                score += (Math.random() - 0.3) * 100;
+                break;
+            case 'hard':
+                score += (Math.random() - 0.1) * 50;
+                break;
+            case 'expert':
+            case 'master':
+                // Menos aleatoriedade
+                score += (Math.random() - 0.05) * 20;
+                break;
+        }
+        
+        return score;
+    }
+    
+    /**
+     * Conta ameaças criadas por um movimento
+     */
+    countThreats(move, chess) {
+        let threats = 0;
+        
+        // Simula o movimento
+        const tempChess = new ChessRules();
+        tempChess.loadFEN(chess.exportFEN());
+        tempChess.makeMove(move.from, move.to);
+        
+        // Conta peças ameaçadas
+        const color = tempChess.gameState.turn;
+        const opponentColor = color === 'white' ? 'black' : 'white';
+        
+        for (let row = 0; row < 8; row++) {
+            for (let col = 0; col < 8; col++) {
+                const piece = tempChess.board[row][col];
+                if (piece && piece.color === opponentColor) {
+                    if (tempChess.isSquareAttacked(row, col, opponentColor)) {
+                        threats++;
+                    }
+                }
+            }
+        }
+        
+        return threats;
+    }
+    
+    /**
+     * Calcula mobilidade após movimento
+     */
+    calculateMobility(move, chess) {
+        // Simula o movimento
+        const tempChess = new ChessRules();
+        tempChess.loadFEN(chess.exportFEN());
+        tempChess.makeMove(move.from, move.to);
+        
+        // Calcula mobilidade (número de movimentos legais)
+        const legalMoves = tempChess.calculateAllLegalMoves();
+        return legalMoves.length;
+    }
+    
+    /**
+     * Verifica se a IA está disponível
+     */
+    isAvailable() {
+        return this.isInitialized;
+    }
+    
+    /**
+     * Obtém informações sobre o motor
+     */
+    getEngineInfo() {
+        return {
+            name: 'Stockfish.js + IA Simplificada',
+            version: '1.0.0',
+            author: 'Xadrez PvP',
+            maxDepth: 20,
+            maxThreads: 2,
+            maxHash: 128,
+            supportedFeatures: ['UCI', 'Multi-PV', 'Analysis', 'Hint'],
+            fallbackAI: true
+        };
+    }
+}
+
+// Exporta a classe
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = ChessAI;
+}
+              /**
+ * CONTROLADOR PRINCIPAL DO JOGO DE XADREZ
+ * Integra todas as partes: tabuleiro, regras, IA, sons e interface
+ */
+
+class ChessGame {
+    constructor() {
+        // Módulos do jogo
+        this.rules = new ChessRules();
+        this.ai = new ChessAI();
+        this.soundManager = new SoundManager();
+        
+        // Estado do jogo
+        this.gameState = {
+            mode: 'pvp', // pvp, ai-easy, ai-medium, ai-hard, ai-expert, ai-master
+            playerColor: 'white', // Cor que o jogador controla
+            isPlayerTurn: true,
+            gameActive: false,
+            flipped: false, // Tabuleiro virado
+            selectedSquare: null,
+            validMoves: [],
+            moveHistory: [],
+            capturedPieces: { white: [], black: [] },
+            timers: {
+                white: 300, // 5 minutos em segundos
+                black: 300,
+                lastUpdate: Date.now()
+            },
+            settings: {
+                soundEnabled: true,
+                highlightsEnabled: true,
+                boardColor: 'classic',
+                animationSpeed: 'medium'
+            }
+        };
+        
+        // Elementos da interface
+        this.elements = {
+            board: null,
+            squares: [],
+            pieces: [],
+            whiteClock: null,
+            blackClock: null,
+            gameStatus: null,
+            moveHistory: null,
+            currentTurn: null,
+            moveNumber: null,
+            checkStatus: null,
+            pieceCount: null,
+            whiteCaptured: null,
+            blackCaptured: null,
+            difficultyLevel: null,
+            aiTime: null
+        };
+        
+        // Variáveis de controle
+        this.isDragging = false;
+        this.draggedPiece = null;
+        this.dragOffset = { x: 0, y: 0 };
+        this.promotionPending = null;
+        this.gameOver = false;
+        this.animationQueue = [];
+        this.isAnimating = false;
+        
+        // Inicialização
+        this.init();
+    }
+    
+    /**
+     * Inicializa o jogo
+     */
+    async init() {
+        console.log('Inicializando ChessGame...');
+        
+        // Obtém referências dos elementos
+        this.getElements();
+        
+        // Cria o tabuleiro
+        this.createBoard();
+        
+        // Configura event listeners
+        this.setupEventListeners();
+        
+        // Inicializa IA
+        await this.ai.init();
+        
+        // Carrega configurações salvas
+        this.loadSettings();
+        
+        // Inicia um novo jogo
+        this.newGame();
+        
+        console.log('ChessGame inicializado com sucesso');
+    }
+    
+    /**
+     * Obtém referências dos elementos DOM
+     */
+    getElements() {
+        this.elements.board = document.getElementById('chess-board');
+        this.elements.whiteClock = document.getElementById('white-clock');
+        this.elements.blackClock = document.getElementById('black-clock');
+        this.elements.gameStatus = document.getElementById('game-status');
+        this.elements.moveHistory = document.getElementById('move-history');
+        this.elements.currentTurn = document.getElementById('current-turn');
+        this.elements.moveNumber = document.getElementById('move-number');
+        this.elements.checkStatus = document.getElementById('check-status');
+        this.elements.pieceCount = document.getElementById('piece-count');
+        this.elements.whiteCaptured = document.getElementById('white-captured');
+        this.elements.blackCaptured = document.getElementById('black-captured');
+        this.elements.difficultyLevel = document.getElementById('difficulty-level');
+        this.elements.aiTime = document.getElementById('ai-time');
+    }
+    
+    /**
+     * Cria o tabuleiro visual
+     */
+    createBoard() {
+        if (!this.elements.board) return;
+        
+        this.elements.board.innerHTML = '';
+        this.elements.squares = [];
+        this.elements.pieces = [];
+        
+        for (let row = 0; row < 8; row++) {
+            for (let col = 0; col < 8; col++) {
+                const square = document.createElement('div');
+                const displayRow = this.gameState.flipped ? 7 - row : row;
+                const displayCol = this.gameState.flipped ? 7 - col : col;
+                
+                square.className = `chess-square ${(displayRow + displayCol) % 2 === 0 ? 'dark' : 'light'}`;
+                square.dataset.row = row;
+                square.dataset.col = col;
+                
+                // Adiciona peça se houver
+                const piece = this.rules.board[displayRow][displayCol];
+                if (piece) {
+                    const pieceElement = this.createPieceElement(piece, displayRow, displayCol);
+                    square.appendChild(pieceElement);
+                    this.elements.pieces.push(pieceElement);
+                }
+                
+                this.elements.board.appendChild(square);
+                this.elements.squares.push(square);
+            }
+        }
+        
+        this.applyBoardColor();
+    }
+    
+    /**
+     * Cria elemento de peça
+     */
+    createPieceElement(piece, row, col) {
+        const pieceElement = document.createElement('div');
+        pieceElement.className = `chess-piece piece-${piece.color}`;
+        pieceElement.dataset.row = row;
+        pieceElement.dataset.col = col;
+        pieceElement.dataset.type = piece.type;
+        pieceElement.dataset.color = piece.color;
+        pieceElement.textContent = this.rules.getPieceSymbol(piece);
+        
+        return pieceElement;
+    }
+    
+    /**
+     * Aplica cor do tabuleiro
+     */
+    applyBoardColor() {
+        document.body.classList.remove(
+            'board-color-green',
+            'board-color-blue',
+            'board-color-dark'
+        );
+        
+        if (this.gameState.settings.boardColor !== 'classic') {
+            document.body.classList.add(`board-color-${this.gameState.settings.boardColor}`);
+        }
+    }
+    
+    /**
+     * Configura todos os event listeners
+     */
+    setupEventListeners() {
+        // Modos de jogo
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                this.setGameMode(e.target.dataset.mode || e.target.closest('.mode-btn').dataset.mode);
+            });
+        });
+        
+        // Controles do jogo
+        document.getElementById('btn-new-game').addEventListener('click', () => this.newGame());
+        document.getElementById('btn-undo').addEventListener('click', () => this.undoMove());
+        document.getElementById('btn-redo').addEventListener('click', () => this.redoMove());
+        document.getElementById('btn-flip-board').addEventListener('click', () => this.flipBoard());
+        document.getElementById('btn-hint').addEventListener('click', () => this.showHint());
+        document.getElementById('btn-save').addEventListener('click', () => this.saveGame());
+        document.getElementById('btn-load').addEventListener('click', () => this.loadGame());
+        document.getElementById('btn-resign').addEventListener('click', () => this.resign());
+        document.getElementById('btn-rematch').addEventListener('click', () => this.rematch());
+        document.getElementById('btn-new-game-modal').addEventListener('click', () => {
+            document.getElementById('gameover-modal').style.display = 'none';
+            this.newGame();
+        });
+        
+        // Configurações
+        document.getElementById('sound-toggle').addEventListener('change', (e) => {
+            this.gameState.settings.soundEnabled = e.target.checked;
+            this.saveSettings();
+        });
+        
+        document.getElementById('highlight-toggle').addEventListener('change', (e) => {
+            this.gameState.settings.highlightsEnabled = e.target.checked;
+            this.saveSettings();
+        });
+        
+        document.getElementById('board-color').addEventListener('change', (e) => {
+            this.gameState.settings.boardColor = e.target.value;
+            this.applyBoardColor();
+            this.saveSettings();
+        });
+        
+        document.getElementById('time-control').addEventListener('change', (e) => {
+            const minutes = parseInt(e.target.value);
+            this.setTimeControl(minutes);
+        });
+        
+        // Modal de promoção
+        document.querySelectorAll('.promotion-piece').forEach(piece => {
+            piece.addEventListener('click', (e) => {
+                const promotionPiece = e.currentTarget.dataset.piece;
+                this.completePromotion(promotionPiece);
+            });
+        });
+        
+        document.getElementById('cancel-promotion').addEventListener('click', () => {
+            this.cancelPromotion();
+        });
+        
+        // Configurações avançadas
+        document.getElementById('btn-settings').addEventListener('click', () => {
+            this.showSettingsModal();
+        });
+        
+        document.getElementById('save-settings').addEventListener('click', () => {
+            this.saveAdvancedSettings();
+        });
+        
+        document.getElementById('close-settings').addEventListener('click', () => {
+            document.getElementById('settings-modal').style.display = 'none';
+        });
+        
+        // Event listeners para arrastar peças
+        this.setupDragAndDrop();
+        
+        // Atualização do timer
+        setInterval(() => this.updateTimers(), 1000);
+    }
+    
+    /**
+     * Configura sistema de arrastar e soltar
+     */
+    setupDragAndDrop() {
+        // Para desktop: mouse events
+        this.elements.board.addEventListener('mousedown', (e) => this.startDrag(e));
+        document.addEventListener('mousemove', (e) => this.dragPiece(e));
+        document.addEventListener('mouseup', (e) => this.dropPiece(e));
+        
+        // Para mobile: touch events
+        this.elements.board.addEventListener('touchstart', (e) => this.startDrag(e), { passive: false });
+        document.addEventListener('touchmove', (e) => this.dragPiece(e), { passive: false });
+        document.addEventListener('touchend', (e) => this.dropPiece(e));
+        
+        // Click para seleção
+        this.elements.board.addEventListener('click', (e) => {
+            const square = e.target.closest('.chess-square');
+            if (square && !this.isDragging) {
+                this.handleSquareClick(square);
+            }
+        });
+    }
+    
+    /**
+     * Inicia arrasto de peça
+     */
+    startDrag(e) {
+        if (this.gameOver || this.promotionPending) return;
+        
+        const touch = e.type === 'touchstart';
+        const clientX = touch ? e.touches[0].clientX : e.clientX;
+        const clientY = touch ? e.touches[0].clientY : e.clientY;
+        
+        const pieceElement = e.target.closest('.chess-piece');
+        if (!pieceElement) return;
+        
+        const row = parseInt(pieceElement.dataset.row);
+        const col = parseInt(pieceElement.dataset.col);
+        const color = pieceElement.dataset.color;
+        
+        // Verifica se é a vez do jogador
+        if (color !== this.rules.gameState.turn) return;
+        
+        // Verifica modo de jogo
+        if (this.gameState.mode !== 'pvp' && color !== this.gameState.playerColor) return;
+        
+        e.preventDefault();
+        
+        this.isDragging = true;
+        this.draggedPiece = pieceElement;
+        
+        // Calcula offset
+        const rect = pieceElement.getBoundingClientRect();
+        this.dragOffset.x = clientX - rect.left;
+        this.dragOffset.y = clientY - rect.top;
+        
+        // Adiciona classe de arrasto
+        pieceElement.classList.add('dragging');
+        pieceElement.style.position = 'fixed';
+        pieceElement.style.zIndex = '1000';
+        
+        this.soundManager.play('piece_pickup');
+        
+        // Mostra movimentos válidos
+        this.showValidMoves(row, col);
+    }
+    
+    /**
+     * Arrasta peça
+     */
+    dragPiece(e) {
+        if (!this.isDragging || !this.draggedPiece) return;
+        
+        const touch = e.type === 'touchmove';
+        const clientX = touch ? e.touches[0].clientX : e.clientX;
+        const clientY = touch ? e.touches[0].clientY : e.clientY;
+        
+        e.preventDefault();
+        
+        // Atualiza posição
+        this.draggedPiece.style.left = `${clientX - this.dragOffset.x}px`;
+        this.draggedPiece.style.top = `${clientY - this.dragOffset.y}px`;
+        
+        // Destaca casa sob a peça
+        this.highlightHoverSquare(clientX, clientY);
+    }
+    
+    /**
+     * Destaca casa sob o cursor/dedo
+     */
+    highlightHoverSquare(clientX, clientY) {
+        // Remove highlight anterior
+        this.elements.squares.forEach(sq => sq.classList.remove('hover'));
+        
+        // Encontra casa sob o cursor
+        const boardRect = this.elements.board.getBoundingClientRect();
+        const relativeX = clientX - boardRect.left;
+        const relativeY = clientY - boardRect.top;
+        
+        const squareSize = boardRect.width / 8;
+        const col = Math.floor(relativeX / squareSize);
+        const row = Math.floor(relativeY / squareSize);
+        
+        if (row >= 0 && row < 8 && col >= 0 && col < 8) {
+            const index = row * 8 + col;
+            this.elements.squares[index].classList.add('hover');
+        }
+    }
+    
+    /**
+     * Solta peça
+     */
+    dropPiece(e) {
+        if (!this.isDragging || !this.draggedPiece) return;
+        
+        const touch = e.type === 'touchend';
+        const clientX = touch ? (e.changedTouches[0] ? e.changedTouches[0].clientX : 0) : e.clientX;
+        const clientY = touch ? (e.changedTouches[0] ? e.changedTouches[0].clientY : 0) : e.clientY;
+        
+        // Remove classes de arrasto
+        this.draggedPiece.classList.remove('dragging');
+        this.draggedPiece.style.position = '';
+        this.draggedPiece.style.zIndex = '';
+        this.draggedPiece.style.left = '';
+        this.draggedPiece.style.top = '';
+        
+        // Remove highlight de hover
+        this.elements.squares.forEach(sq => sq.classList.remove('hover'));
+        
+        // Encontra casa de destino
+        const boardRect = this.elements.board.getBoundingClientRect();
+        const relativeX = clientX - boardRect.left;
+        const relativeY = clientY - boardRect.top;
+        
+        const squareSize = boardRect.width / 8;
+        const toCol = Math.floor(relativeX / squareSize);
+        const toRow = Math.floor(relativeY / squareSize);
+        
+        // Obtém posição de origem
+        const fromRow = parseInt(this.draggedPiece.dataset.row);
+        const fromCol = parseInt(this.draggedPiece.dataset.col);
+        
+        // Verifica se o movimento é válido
+        const isValidMove = this.gameState.validMoves.some(move => 
+            move.to.row === toRow && move.to.col === toCol
+        );
+        
+        if (isValidMove && toRow >= 0 && toRow < 8 && toCol >= 0 && toCol < 8) {
+            // Executa movimento
+            this.makeMove({ row: fromRow, col: fromCol }, { row: toRow, col: toCol });
+        } else {
+            // Retorna peça à posição original
+            this.returnPieceToSquare(this.draggedPiece, fromRow, fromCol);
+        }
+        
+        this.isDragging = false;
+        this.draggedPiece = null;
+        this.clearValidMoves();
+    }
+    
+    /**
+     * Retorna peça à casa original
+     */
+    returnPieceToSquare(pieceElement, row, col) {
+        const square = this.getSquareElement(row, col);
+        square.appendChild(pieceElement);
+        this.soundManager.play('illegal');
+    }
+    
+    /**
+     * Manipula clique em casa
+     */
+    handleSquareClick(square) {
+        if (this.gameOver || this.promotionPending) return;
+        
+        const row = parseInt(square.dataset.row);
+        const col = parseInt(square.dataset.col);
+        
+        // Se já tem uma peça selecionada, tenta mover
+        if (this.gameState.selectedSquare) {
+            const from = this.gameState.selectedSquare;
+            const isValid = this.gameState.validMoves.some(move => 
+                move.to.row === row && move.to.col === toCol
+            );
+            
+            if (isValid) {
+                this.makeMove(from, { row, col });
+            } else {
+                // Seleciona nova peça
+                this.selectSquare(row, col);
+            }
+        } else {
+            // Seleciona peça
+            this.selectSquare(row, col);
+        }
+    }
+    
+    /**
+     * Seleciona casa
+     */
+    selectSquare(row, col) {
+        // Limpa seleção anterior
+        this.clearSelection();
+        
+        const piece = this.rules.board[row][col];
+        if (!piece) return;
+        
+        // Verifica se é a vez do jogador
+        if (piece.color !== this.rules.gameState.turn) return;
+        
+        // Verifica modo de jogo
+        if (this.gameState.mode !== 'pvp' && piece.color !== this.gameState.playerColor) return;
+        
+        // Marca como selecionada
+        this.gameState.selectedSquare = { row, col };
+        this.getSquareElement(row, col).classList.add('selected');
+        
+        // Mostra movimentos válidos
+        this.showValidMoves(row, col);
+        
+        this.soundManager.play('click');
+    }
+    
+    /**
+     * Mostra movimentos válidos para uma peça
+     */
+    showValidMoves(row, col) {
+        if (!this.gameState.settings.highlightsEnabled) return;
+        
+        this.clearValidMoves();
+        
+        const piece = this.rules.board[row][col];
+        if (!piece) return;
+        
+        // Obtém movimentos válidos
+        const moves = this.rules.getPieceMoves(row, col, piece);
+        this.gameState.validMoves = moves.map(to => ({ from: { row, col }, to }));
+        
+        // Destaca casas
+        moves.forEach(move => {
+            const square = this.getSquareElement(move.row, move.col);
+            const targetPiece = this.rules.board[move.row][move.col];
+            
+            if (targetPiece) {
+                square.classList.add('valid-capture');
+            } else {
+                square.classList.add('valid-move');
+            }
+        });
+    }
+    
+    /**
+     * Limpa seleção e movimentos válidos
+     */
+    clearSelection() {
+        this.elements.squares.forEach(sq => {
+            sq.classList.remove('selected', 'valid-move', 'valid-capture');
+        });
+        
+        this.gameState.selectedSquare = null;
+        this.gameState.validMoves = [];
+    }
+    
+    /**
+     * Limpa apenas os movimentos válidos
+     */
+    clearValidMoves() {
+        this.elements.squares.forEach(sq => {
+            sq.classList.remove('valid-move', 'valid-capture');
+        });
+        this.gameState.validMoves = [];
+    }
+    
+    /**
+     * Executa movimento
+     */
+    async makeMove(from, to) {
+        if (this.gameOver) return;
+        
+        // Executa movimento nas regras
+        const result = this.rules.makeMove(from, to);
+        
+        if (!result.success) {
+            this.soundManager.play('illegal');
+            this.showNotification(result.error, 'error');
+            return;
+        }
+        
+        // Atualiza interface
+        this.updateBoard();
+        
+        // Toca som apropriado
+        this.playMoveSound(result.moveRecord);
+        
+        // Atualiza histórico
+        this.updateMoveHistory();
+        
+        // Atualiza peças capturadas
+        this.updateCapturedPieces();
+        
+        // Atualiza status do jogo
+        this.updateGameStatus();
+        
+        // Verifica promoção
+        if (result.moveRecord.moveType === 'promotion') {
+            this.handlePromotion(from, to);
+            return;
+        }
+        
+        // Limpa seleção
+        this.clearSelection();
+        
+        // Verifica fim de jogo
+        if (result.checkmate || result.stalemate || result.draw) {
+            this.handleGameOver(result);
+            return;
+        }
+        
+        // Alterna turno
+        this.gameState.isPlayerTurn = !this.gameState.isPlayerTurn;
+        
+        // Atualiza interface do turno
+        this.updateTurnIndicator();
+        
+        // Se for vez da IA, faz movimento
+        if (this.gameState.mode !== 'pvp' && !this.gameState.isPlayerTurn) {
+            await this.makeAIMove();
+        }
+    }
+    
+    /**
+     * Movimento da IA
+     */
+    async makeAIMove() {
+        if (this.gameOver) return;
+        
+        // Mostra status
+        this.elements.gameStatus.textContent = 'IA pensando...';
+        
+        // Obtém FEN atual
+        const fen = this.rules.exportFEN();
+        
+        // Configura callback para análise
+        const analysisCallback = (data) => {
+            this.elements.aiTime.textContent = `${data.depth}/∞`;
+        };
+        
+        // Obtém melhor movimento da IA
+        const startTime = Date.now();
+        
+        this.ai.getBestMove(fen, (move) => {
+            const thinkingTime = Date.now() - startTime;
+            
+            if (move) {
+                // Executa movimento da IA
+                const result = this.rules.makeMove(move.from, move.to, move.promotion);
+                
+                if (result.success) {
+                    // Atualiza interface
+                    this.updateBoard();
+                    this.playMoveSound(result.moveRecord);
+                    this.updateMoveHistory();
+                    this.updateCapturedPieces();
+                    this.updateGameStatus();
+                    
+                    // Verifica promoção (IA sempre promove para rainha)
+                    if (result.moveRecord.moveType === 'promotion') {
+                        this.updateBoard(); // Atualiza novamente para mostrar rainha
+                    }
+                    
+                    // Verifica fim de jogo
+                    if (result.checkmate || result.stalemate || result.draw) {
+                        this.handleGameOver(result);
+                        return;
+                    }
+                    
+                    // Alterna turno
+                    this.gameState.isPlayerTurn = true;
+                    this.updateTurnIndicator();
+                    
+                    // Atualiza status
+                    this.elements.gameStatus.textContent = 'Sua vez';
+                    this.elements.aiTime.textContent = `${thinkingTime}ms`;
+                }
+            }
+        }, analysisCallback);
+    }
+    
+    /**
+     * Toca som apropriado para movimento
+     */
+    playMoveSound(moveRecord) {
+        if (!this.gameState.settings.soundEnabled) return;
+        
+        switch (moveRecord.moveType) {
+            case 'capture':
+            case 'enPassant':
+                this.soundManager.play('capture');
+                break;
+            case 'castling':
+                this.soundManager.play('castle');
+                break;
+            case 'check':
+                this.soundManager.play('check');
+                break;
+            case 'promotion':
+                this.soundManager.play('promotion');
+                break;
+            default:
+                this.soundManager.play('move');
+        }
+        
+        if (this.rules.gameState.check) {
+            this.soundManager.play('check');
+        }
+    }
+    
+    /**
+     * Atualiza tabuleiro visual
+     */
+    updateBoard() {
+        // Remove todas as peças
+        this.elements.pieces.forEach(piece => piece.remove());
+        this.elements.pieces = [];
+        
+        // Adiciona peças atualizadas
+        for (let row = 0; row < 8; row++) {
+            for (let col = 0; col < 8; col++) {
+                const piece = this.rules.board[row][col];
+                const square = this.getSquareElement(row, col);
+                
+                if (piece) {
+                    const pieceElement = this.createPieceElement(piece, row, col);
+                    square.appendChild(pieceElement);
+                    this.elements.pieces.push(pieceElement);
+                } else {
+                    // Limpa casa
+                    square.innerHTML = '';
+                }
+            }
+        }
+    }
+    
+    /**
+     * Obtém elemento de casa
+     */
+    getSquareElement(row, col) {
+        const displayRow = this.gameState.flipped ? 7 - row : row;
+        const displayCol = this.gameState.flipped ? 7 - col : col;
+        const index = displayRow * 8 + displayCol;
+        return this.elements.squares[index];
+    }
+    
+    /**
+     * Atualiza histórico de movimentos
+     */
+    updateMoveHistory() {
+        if (!this.elements.moveHistory) return;
+        
+        const moves = this.rules.getMoveHistory();
+        this.elements.moveHistory.innerHTML = '';
+        
+        moves.forEach(move => {
+            const item = document.createElement('div');
+            item.className = 'move-history-item';
+            
+            item.innerHTML = `
+                <span class="move-number">${move.number}.</span>
+                <span class="white-move">${move.white || ''}</span>
+                <span class="black-move">${move.black || ''}</span>
+            `;
+            
+            // Destaca último movimento
+            if (move.number * 2 - (move.black ? 0 : 1) === this.rules.gameState.moveHistory.length) {
+                item.classList.add('current');
+            }
+            
+            item.addEventListener('click', () => {
+                this.replayToMove(move.number, move.white ? 'white' : 'black');
+            });
+            
+            this.elements.moveHistory.appendChild(item);
+        });
+        
+        // Rola para o final
+        this.elements.moveHistory.scrollTop = this.elements.moveHistory.scrollHeight;
+        
+        // Atualiza contador
+        this.elements.moveNumber.textContent = this.rules.gameState.fullMoveNumber;
+    }
+    
+    /**
+     * Atualiza peças capturadas
+     */
+    updateCapturedPieces() {
+        const captured = this.rules.getCapturedPieces();
+        
+        // Atualiza brancas capturadas (peças pretas capturadas)
+        this.elements.whiteCaptured.innerHTML = captured.black
+            .map(piece => `<span class="captured-piece">${this.rules.getPieceSymbol(piece)}</span>`)
+            .join('');
+        
+        // Atualiza pretas capturadas (peças brancas capturadas)
+        this.elements.blackCaptured.innerHTML = captured.white
+            .map(piece => `<span class="captured-piece">${this.rules.getPieceSymbol(piece)}</span>`)
+            .join('');
+        
+        // Atualiza contagem de peças
+        const stats = this.rules.getGameStats();
+        this.elements.pieceCount.textContent = stats.totalPieces;
+    }
+    
+    /**
+     * Atualiza status do jogo
+     */
+    updateGameStatus() {
+        // Atualiza status de xeque
+        this.elements.checkStatus.textContent = this.rules.gameState.check ? 'Sim' : 'Não';
+        
+        // Atualiza estado do tabuleiro
+        if (this.rules.gameState.checkmate) {
+            this.elements.boardState.textContent = 'Xeque-mate';
+        } else if (this.rules.gameState.stalemate) {
+            this.elements.boardState.textContent = 'Afogamento';
+        } else if (this.rules.gameState.draw) {
+            this.elements.boardState.textContent = 'Empate';
+        } else {
+            this.elements.boardState.textContent = 'Ativo';
+        }
+        
+        // Atualiza status do jogo
+        if (this.rules.gameState.checkmate) {
+            this.elements.gameStatus.textContent = `Xeque-mate! ${this.rules.gameState.turn === 'white' ? 'Preto' : 'Branco'} venceu!`;
+        } else if (this.rules.gameState.stalemate) {
+            this.elements.gameStatus.textContent = 'Afogamento! Empate!';
+        } else if (this.rules.gameState.draw) {
+            this.elements.gameStatus.textContent = 'Empate!';
+        } else if (this.rules.gameState.check) {
+            this.elements.gameStatus.textContent = `${this.rules.gameState.turn === 'white' ? 'Branco' : 'Preto'} em xeque!`;
+        } else {
+            this.elements.gameStatus.textContent = `${this.rules.gameState.turn === 'white' ? 'Branco' : 'Preto'} a jogar`;
+        }
+        
+        // Destaca rei em xeque
+        if (this.rules.gameState.check) {
+            const kingPos = this.rules.findKingPosition(this.rules.gameState.turn);
+            if (kingPos) {
+                this.getSquareElement(kingPos.row, kingPos.col).classList.add('check-warning');
+            }
+        }
+    }
+    
+    /**
+     * Atualiza indicador de turno
+     */
+    updateTurnIndicator() {
+        this.elements.currentTurn.textContent = this.rules.gameState.turn === 'white' ? 'Branco' : 'Preto';
+    }
+    
+    /**
+     * Atualiza timers
+     */
+    updateTimers() {
+        if (!this.gameState.gameActive || this.gameOver) return;
+        
+        const now = Date.now();
+        const elapsed = (now - this.gameState.timers.lastUpdate) / 1000;
+        this.gameState.timers.lastUpdate = now;
+        
+        // Atualiza timer do jogador atual
+        if (this.rules.gameState.turn === 'white') {
+            this.gameState.timers.white = Math.max(0, this.gameState.timers.white - elapsed);
+        } else {
+            this.gameState.timers.black = Math.max(0, this.gameState.timers.black - elapsed);
+        }
+        
+        // Atualiza display
+        this.elements.whiteClock.textContent = this.formatTime(this.gameState.timers.white);
+        this.elements.blackClock.textContent = this.formatTime(this.gameState.timers.black);
+        
+        // Verifica timeout
+        if (this.gameState.timers.white <= 0 || this.gameState.timers.black <= 0) {
+            this.handleTimeout();
+        }
+    }
+    
+    /**
+     * Formata tempo (MM:SS)
+     */
+    formatTime(seconds) {
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+    
+    /**
+     * Trata timeout
+     */
+    handleTimeout() {
+        const winner = this.gameState.timers.white <= 0 ? 'Preto' : 'Branco';
+        this.showGameOverModal(`${winner} venceu por tempo!`, 'timeout');
+    }
+    
+    /**
+     * Trata promoção de peão
+     */
+    handlePromotion(from, to) {
+        this.promotionPending = { from, to };
+        
+        // Mostra modal de promoção
+        const modal = document.getElementById('promotion-modal');
+        modal.style.display = 'flex';
+        
+        // Posiciona modal perto da promoção
+        const square = this.getSquareElement(to.row, to.col);
+        const rect = square.getBoundingClientRect();
+        modal.querySelector('.modal-content').style.position = 'absolute';
+        modal.querySelector('.modal-content').style.left = `${rect.left}px`;
+        modal.querySelector('.modal-content').style.top = `${rect.top - 200}px`;
+    }
+    
+    /**
+     * Completa promoção
+     */
+    completePromotion(pieceType) {
+        if (!this.promotionPending) return;
+        
+        // Converte tipo de peça
+        const promotionMap = {
+            'queen': 'queen',
+            'rook': 'rook',
+            'bishop': 'bishop',
+            'knight': 'knight'
+        };
+        
+        const promotionPiece = promotionMap[pieceType] || 'queen';
+        
+        // Executa movimento com promoção
+        const result = this.rules.makeMove(
+            this.promotionPending.from,
+            this.promotionPending.to,
+            promotionPiece
+        );
+        
+        if (result.success) {
+            // Atualiza interface
+            this.updateBoard();
+            this.soundManager.play('promotion');
+            this.updateMoveHistory();
+            this.updateGameStatus();
+            
+            // Fecha modal
+            document.getElementById('promotion-modal').style.display = 'none';
+            this.promotionPending = null;
+            
+            // Verifica fim de jogo
+            if (result.checkmate || result.stalemate || result.draw) {
+                this.handleGameOver(result);
+                return;
+            }
+            
+            // Alterna turno
+            this.gameState.isPlayerTurn = !this.gameState.isPlayerTurn;
+            this.updateTurnIndicator();
+            
+            // Se for vez da IA
+            if (this.gameState.mode !== 'pvp' && !this.gameState.isPlayerTurn) {
+                this.makeAIMove();
+            }
+        }
+    }
+    
+    /**
+     * Cancela promoção
+     */
+    cancelPromotion() {
+        // Desfaz movimento
+        this.rules.undoMove();
+        this.updateBoard();
+        
+        // Fecha modal
+        document.getElementById('promotion-modal').style.display = 'none';
+        this.promotionPending = null;
+    }
+    
+    /**
+     * Trata fim de jogo
+     */
+    handleGameOver(result) {
+        this.gameOver = true;
+        this.gameState.gameActive = false;
+        
+        let title = 'Fim de Jogo!';
+        let message = '';
+        let type = '';
+        
+        if (result.checkmate) {
+            const winner = this.rules.gameState.turn === 'white' ? 'Preto' : 'Branco';
+            title = 'Xeque-mate!';
+            message = `${winner} venceu!`;
+            type = 'checkmate';
+            this.soundManager.play('checkmate');
+        } else if (result.stalemate) {
+            title = 'Afogamento!';
+            message = 'Empate por afogamento!';
+            type = 'stalemate';
+            this.soundManager.play('draw');
+        } else if (result.draw) {
+            title = 'Empate!';
+            message = 'O jogo terminou em empate!';
+            type = 'draw';
+            this.soundManager.play('draw');
+        }
+        
+        this.showGameOverModal(message, type);
+    }
+    
+    /**
+     * Mostra modal de fim de jogo
+     */
+    showGameOverModal(message, type) {
+        const modal = document.getElementById('gameover-modal');
+        const title = document.getElementById('gameover-title');
+        const result = document.getElementById('gameover-result');
+        const moves = document.getElementById('gameover-moves');
+        const time = document.getElementById('gameover-time');
+        const winner = document.getElementById('gameover-winner');
+        
+        title.textContent = type === 'checkmate' ? 'Xeque-mate!' : 
+                          type === 'stalemate' ? 'Afogamento!' : 
+                          type === 'draw' ? 'Empate!' : 'Fim de Jogo!';
+        
+        result.textContent = message;
+        moves.textContent = this.rules.gameState.moveHistory.length;
+        time.textContent = this.formatTime(300 - Math.min(this.gameState.timers.white, this.gameState.timers.black));
+        winner.textContent = type === 'checkmate' ? (this.rules.gameState.turn === 'white' ? 'Preto' : 'Branco') : 'Nenhum';
+        
+        modal.style.display = 'flex';
+        this.soundManager.play(type === 'checkmate' ? 'checkmate' : 'game_end');
+    }
+    
+    /**
+     * Mostra notificação
+     */
+    showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.className = `notification ${type}`;
+        notification.innerHTML = `
+            <i class="fas fa-${type === 'error' ? 'exclamation-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+            <span>${message}</span>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.remove();
+        }, 3000);
+    }
+    
+    /**
+     * Define modo de jogo
+     */
+    setGameMode(mode) {
+        this.gameState.mode = mode;
+        
+        // Atualiza botões ativos
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.classList.remove('active');
+            if (btn.dataset.mode === mode) {
+                btn.classList.add('active');
+            }
+        });
+        
+        // Atualiza display de dificuldade
+        const levelNames = {
+            'pvp': 'PvP',
+            'ai-easy': 'Fácil',
+            'ai-medium': 'Média',
+            'ai-hard': 'Difícil',
+            'ai-expert': 'Avançada',
+            'ai-master': 'Super Avançada'
+        };
+        
+        this.elements.difficultyLevel.textContent = levelNames[mode] || 'PvP';
+        
+        // Configura IA se necessário
+        if (mode !== 'pvp') {
+            const aiLevel = mode.replace('ai-', '');
+            this.ai.setLevel(aiLevel);
+            
+            // Define cor do jogador (sempre branco contra IA)
+            this.gameState.playerColor = 'white';
+            this.gameState.isPlayerTurn = true;
+        }
+        
+        // Inicia novo jogo
+        this.newGame();
+    }
+    
+    /**
+     * Inicia novo jogo
+     */
+    newGame() {
+        // Reinicia regras
+        this.rules.reset();
+        
+        // Reinicia estado do jogo
+        this.gameOver = false;
+        this.gameState.gameActive = true;
+        this.gameState.selectedSquare = null;
+        this.gameState.validMoves = [];
+        this.promotionPending = null;
+        
+        // Reinicia timers
+        const minutes = parseInt(document.getElementById('time-control').value) || 5;
+        this.setTimeControl(minutes);
+        
+        // Atualiza interface
+        this.createBoard();
+        this.updateMoveHistory();
+        this.updateCapturedPieces();
+        this.updateGameStatus();
+        this.updateTurnIndicator();
+        
+        // Atualiza status
+        this.elements.gameStatus.textContent = 'Novo jogo iniciado!';
+        
+        // Toca som
+        this.soundManager.play('game_start');
+        
+        // Se for modo IA e jogador é preto, IA começa
+        if (this.gameState.mode !== 'pvp' && this.gameState.playerColor === 'black') {
+            this.gameState.isPlayerTurn = false;
+            this.makeAIMove();
+        }
+    }
+    
+    /**
+     * Define controle de tempo
+     */
+    setTimeControl(minutes) {
+        const seconds = minutes * 60;
+        this.gameState.timers = {
+            white: seconds,
+            black: seconds,
+            lastUpdate: Date.now()
+        };
+        
+        this.elements.whiteClock.textContent = this.formatTime(seconds);
+        this.elements.blackClock.textContent = this.formatTime(seconds);
+    }
+    
+    /**
+     * Desfaz movimento
+     */
+    undoMove() {
+        if (this.rules.gameState.moveHistory.length === 0) return;
+        
+        const result = this.rules.undoMove();
+        if (result.success) {
+            // Atualiza interface
+            this.updateBoard();
+            this.updateMoveHistory();
+            this.updateCapturedPieces();
+            this.updateGameStatus();
+            this.updateTurnIndicator();
+            
+            // Se for modo IA, desfaz também movimento da IA
+            if (this.gameState.mode !== 'pvp' && !this.gameState.isPlayerTurn) {
+                this.rules.undoMove();
+                this.updateBoard();
+                this.updateMoveHistory();
+                this.updateCapturedPieces();
+                this.updateGameStatus();
+            }
+            
+            this.gameState.isPlayerTurn = true;
+            this.soundManager.play('click');
+        }
+    }
+    
+    /**
+     * Refaz movimento (se implementado)
+     */
+    redoMove() {
+        // Implementação básica - em produção seria mais complexa
+        this.showNotification('Funcionalidade em desenvolvimento', 'info');
+    }
+    
+    /**
+     * Vira tabuleiro
+     */
+    flipBoard() {
+        this.gameState.flipped = !this.gameState.flipped;
+        this.createBoard();
+        this.soundManager.play('click');
+    }
+    
+    /**
+     * Mostra dica
+     */
+    async showHint() {
+        if (this.gameOver || this.promotionPending) return;
+        if (this.gameState.mode !== 'pvp' && !this.gameState.isPlayerTurn) return;
+        
+        const fen = this.rules.exportFEN();
+        const hint = await this.ai.getHint(fen, this.rules.gameState.turn);
+        
+        if (hint) {
+            // Destaca movimento sugerido
+            this.clearSelection();
+            this.getSquareElement(hint.from.row, hint.from.col).classList.add('selected');
+            this.getSquareElement(hint.to.row, hint.to.col).classList.add('hint-move');
+            
+            this.soundManager.play('notification');
+            this.showNotification('Dica mostrada! Movimento em destaque.', 'info');
+            
+            // Remove destaque após 3 segundos
+            setTimeout(() => {
+                this.clearSelection();
+            }, 3000);
+        }
+    }
+    
+    /**
+     * Salva jogo
+     */
+    saveGame() {
+        try {
+            const gameData = {
+                fen: this.rules.exportFEN(),
+                mode: this.gameState.mode,
+                moveHistory: this.rules.gameState.moveHistory,
+                timers: this.gameState.timers,
+                settings: this.gameState.settings,
+                timestamp: Date.now()
+            };
+            
+            const key = `chess_save_${Date.now()}`;
+            localStorage.setItem(key, JSON.stringify(gameData));
+            
+            // Salva também como último jogo
+            localStorage.setItem('chess_last_game', JSON.stringify(gameData));
+            
+            this.showNotification('Jogo salvo com sucesso!', 'success');
+            this.soundManager.play('notification');
+            
+        } catch (error) {
+            this.showNotification('Erro ao salvar jogo', 'error');
+        }
+    }
+    
+    /**
+     * Carrega jogo
+     */
+    loadGame() {
+        try {
+            const saved = localStorage.getItem('chess_last_game');
+            if (!saved) {
+                this.showNotification('Nenhum jogo salvo encontrado', 'warning');
+                return;
+            }
+            
+            const gameData = JSON.parse(saved);
+            
+            // Carrega FEN
+            this.rules.loadFEN(gameData.fen);
+            
+            // Atualiza estado do jogo
+            this.gameState.mode = gameData.mode || 'pvp';
+            this.gameState.timers = gameData.timers || this.gameState.timers;
+            this.gameState.settings = { ...this.gameState.settings, ...gameData.settings };
+            
+            // Atualiza interface
+            this.updateBoard();
+            this.updateMoveHistory();
+            this.updateCapturedPieces();
+            this.updateGameStatus();
+            this.updateTurnIndicator();
+            
+            // Atualiza controles
+            this.setGameMode(this.gameState.mode);
+            this.applyBoardColor();
+            
+            this.gameOver = false;
+            this.gameState.gameActive = true;
+            
+            this.showNotification('Jogo carregado com sucesso!', 'success');
+            this.soundManager.play('game_start');
+            
+        } catch (error) {
+            this.showNotification('Erro ao carregar jogo', 'error');
+        }
+    }
+    
+    /**
+     * Desiste
+     */
+    resign() {
+        if (!this.gameState.gameActive || this.gameOver) return;
+        
+        if (confirm('Tem certeza que deseja desistir?')) {
+            const winner = this.rules.gameState.turn === 'white' ? 'Preto' : 'Branco';
+            this.showGameOverModal(`${winner} venceu por desistência!`, 'resignation');
+            this.soundManager.play('defeat');
+        }
+    }
+    
+    /**
+     * Revanche
+     */
+    rematch() {
+        document.getElementById('gameover-modal').style.display = 'none';
+        
+        // Mantém modo, inverte cores se for PvP
+        if (this.gameState.mode === 'pvp') {
+            this.gameState.playerColor = this.gameState.playerColor === 'white' ? 'black' : 'white';
+        }
+        
+        this.newGame();
+    }
+    
+    /**
+     * Replay para movimento específico
+     */
+    replayToMove(moveNumber, color) {
+        // Implementação simplificada
+        this.showNotification('Replay em desenvolvimento', 'info');
+    }
+    
+    /**
+     * Mostra modal de configurações
+     */
+    showSettingsModal() {
+        // Carrega configurações atuais nos controles
+        document.getElementById('setting-en-passant').checked = this.rules.settings.enPassantEnabled;
+        document.getElementById('setting-castling').checked = this.rules.settings.castlingEnabled;
+        document.getElementById('setting-pawn-double').checked = this.rules.settings.pawnDoubleMoveEnabled;
+        document.getElementById('setting-promotion').checked = this.rules.settings.autoQueenPromotion;
+        document.getElementById('setting-50move').checked = this.rules.settings.fiftyMoveRuleEnabled;
+        
+        document.getElementById('master-volume').value = this.soundManager.volumeLevels.master;
+        document.getElementById('move-volume').value = this.soundManager.volumeLevels.move;
+        document.getElementById('capture-volume').value = this.soundManager.volumeLevels.capture;
+        document.getElementById('check-volume').value = this.soundManager.volumeLevels.check;
+        
+        document.getElementById('piece-size').value = this.gameState.settings.animationSpeed || 'medium';
+        document.getElementById('piece-style').value = 'merida'; // Placeholder
+        document.getElementById('animation-speed').value = this.gameState.settings.animationSpeed || 'medium';
+        
+        // Mostra modal
+        document.getElementById('settings-modal').style.display = 'flex';
+    }
+    
+    /**
+     * Salva configurações avançadas
+     */
+    saveAdvancedSettings() {
+        // Atualiza regras
+        this.rules.updateSettings({
+            enPassantEnabled: document.getElementById('setting-en-passant').checked,
+            castlingEnabled: document.getElementById('setting-castling').checked,
+            pawnDoubleMoveEnabled: document.getElementById('setting-pawn-double').checked,
+            autoQueenPromotion: document.getElementById('setting-promotion').checked,
+            fiftyMoveRuleEnabled: document.getElementById('setting-50move').checked
+        });
+        
+        // Atualiza sons
+        this.soundManager.updateVolumeLevels({
+            master: parseInt(document.getElementById('master-volume').value),
+            move: parseInt(document.getElementById('move-volume').value),
+            capture: parseInt(document.getElementById('capture-volume').value),
+            check: parseInt(document.getElementById('check-volume').value)
+        });
+        
+        // Atualiza aparência
+        this.gameState.settings.animationSpeed = document.getElementById('animation-speed').value;
+        
+        // Salva configurações
+        this.saveSettings();
+        
+        // Fecha modal
+        document.getElementById('settings-modal').style.display = 'none';
+        
+        this.showNotification('Configurações salvas!', 'success');
+        this.soundManager.play('notification');
+    }
+    
+    /**
+     * Salva configurações
+     */
+    saveSettings() {
+        try {
+            const settings = {
+                soundEnabled: this.gameState.settings.soundEnabled,
+                highlightsEnabled: this.gameState.settings.highlightsEnabled,
+                boardColor: this.gameState.settings.boardColor,
+                animationSpeed: this.gameState.settings.animationSpeed,
+                rules: this.rules.settings,
+                soundLevels: this.soundManager.volumeLevels
+            };
+            
+            localStorage.setItem('chess_settings', JSON.stringify(settings));
+        } catch (error) {
+            console.error('Erro ao salvar configurações:', error);
+        }
+    }
+    
+    /**
+     * Carrega configurações
+     */
+    loadSettings() {
+        try {
+            const saved = localStorage.getItem('chess_settings');
+            if (saved) {
+                const settings = JSON.parse(saved);
+                
+                // Configurações gerais
+                this.gameState.settings = {
+                    ...this.gameState.settings,
+                    soundEnabled: settings.soundEnabled !== undefined ? settings.soundEnabled : true,
+                    highlightsEnabled: settings.highlightsEnabled !== undefined ? settings.highlightsEnabled : true,
+                    boardColor: settings.boardColor || 'classic',
+                    animationSpeed: settings.animationSpeed || 'medium'
+                };
+                
+                // Regras
+                if (settings.rules) {
+                    this.rules.updateSettings(settings.rules);
+                }
+                
+                // Sons
+                if (settings.soundLevels) {
+                    this.soundManager.volumeLevels = settings.soundLevels;
+                }
+                
+                // Atualiza controles
+                document.getElementById('sound-toggle').checked = this.gameState.settings.soundEnabled;
+                document.getElementById('highlight-toggle').checked = this.gameState.settings.highlightsEnabled;
+                document.getElementById('board-color').value = this.gameState.settings.boardColor;
+                
+                console.log('Configurações carregadas');
+            }
+        } catch (error) {
+            console.error('Erro ao carregar configurações:', error);
+        }
+    }
+    
+    /**
+     * Exporta jogo como PGN
+     */
+    exportPGN() {
+        // Implementação básica de PGN
+        let pgn = `[Event "Xadrez PvP"]\n`;
+        pgn += `[Site "xadrezpvp.netlify.app"]\n`;
+        pgn += `[Date "${new Date().toISOString().split('T')[0]}"]\n`;
+        pgn += `[White "${this.gameState.mode === 'pvp' ? 'Jogador' : 'Humano'}"]\n`;
+        pgn += `[Black "${this.gameState.mode === 'pvp' ? 'Jogador' : 'IA'}"]\n`;
+        pgn += `[Result "${this.rules.getGameResult() || '*"}"]\n\n`;
+        
+        const moves = this.rules.getMoveHistory();
+        moves.forEach((move, index) => {
+            if (move.white) {
+                pgn += `${move.number}. ${move.white} `;
+                if (move.black) {
+                    pgn += `${move.black} `;
+                }
+                
+                // Quebra de linha a cada 10 movimentos
+                if (move.number % 10 === 0) {
+                    pgn += '\n';
+                }
+            }
+        });
+        
+        pgn += ` ${this.rules.getGameResult() || '*'}`;
+        
+        return pgn;
+    }
+    
+    /**
+     * Copia PGN para clipboard
+     */
+    copyPGNToClipboard() {
+        const pgn = this.exportPGN();
+        navigator.clipboard.writeText(pgn).then(() => {
+            this.showNotification('PGN copiado para clipboard!', 'success');
+        }).catch(() => {
+            this.showNotification('Erro ao copiar PGN', 'error');
+        });
+    }
+    
+    /**
+     * Obtém estatísticas do jogo
+     */
+    getStats() {
+        return {
+            game: this.rules.getGameStats(),
+            ai: this.ai.getStats(),
+            moves: this.rules.gameState.moveHistory.length,
+            timeElapsed: Math.floor((Date.now() - this.gameState.timers.lastUpdate) / 1000),
+            mode: this.gameState.mode
+        };
+    }
+}
+
+// Inicializa o jogo quando a página carrega
+if (typeof document !== 'undefined') {
+    window.ChessGame = ChessGame;
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        // Inicializa o jogo
+        const chessGame = new ChessGame();
+        
+        // Torna global para debugging
+        window.game = chessGame;
+        
+        console.log('Jogo de Xadrez PvP + IA carregado!');
+        console.log('Comandos disponíveis:');
+        console.log('- game.newGame(): Novo jogo');
+        console.log('- game.setGameMode(mode): Altera modo (pvp, ai-easy, etc)');
+        console.log('- game.getStats(): Obtém estatísticas');
+        console.log('- game.exportPGN(): Exporta jogo como PGN');
+    });
+}
+
+// Exporta para Node.js
+if (typeof module !== 'undefined' && module.exports) {
+    module.exports = ChessGame;
+}
